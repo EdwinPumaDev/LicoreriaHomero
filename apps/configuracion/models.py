@@ -74,6 +74,12 @@ class ConfiguracionSistema(models.Model):
         verbose_name="Color de fondo",
     )
 
+    color_tarjeta = models.CharField(
+        max_length=7,
+        default="#FFFFFF",
+        verbose_name="Color de las tarjetas",
+    )
+
     color_texto = models.CharField(
         max_length=7,
         default="#333333",

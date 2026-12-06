@@ -1,0 +1,511 @@
+
+{% extends "base.html" %}
+
+{% block title %}Detalle del cliente | Licorería Homero{% endblock %}
+
+{% block breadcrumb %}
+    LICORERÍA HOMERO / CLIENTES / <strong>DETALLE</strong>
+{% endblock %}
+
+{% block page_title %}Información del cliente{% endblock %}
+
+{% block extra_css %}
+<style>
+    .client-detail {
+        display: grid;
+        gap: 20px;
+    }
+
+    .client-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .client-header h2 {
+        margin: 0 0 5px;
+        color: #302b31;
+    }
+
+    .client-header p {
+        margin: 0;
+        color: #888;
+        font-size: 13px;
+    }
+
+    .client-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+    }
+
+    .stat-card {
+        background: white;
+        border: 1px solid #eee;
+        border-radius: 12px;
+        padding: 19px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.03);
+    }
+
+    .stat-card small {
+        display: block;
+        color: #888;
+        font-size: 11px;
+        margin-bottom: 9px;
+    }
+
+    .stat-card strong {
+        color: #701e32;
+        font-size: 21px;
+        font-weight: 800;
+    }
+
+    .stat-card p {
+        margin: 6px 0 0;
+        color: #999;
+        font-size: 11px;
+    }
+
+    .section-card {
+        background: white;
+        border: 1px solid #eee;
+        border-radius: 12px;
+        padding: 22px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.03);
+    }
+
+    .section-card h3 {
+        margin: 0 0 18px;
+        padding-bottom: 13px;
+        border-bottom: 1px solid #eee;
+        font-size: 16px;
+        color: #302b31;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+    }
+
+    .form-group label {
+        display: block;
+        color: #888;
+        font-size: 11px;
+        margin-bottom: 7px;
+    }
+
+    .form-group p {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 650;
+        color: #39343a;
+        overflow-wrap: anywhere;
+    }
+
+    .winner-card {
+        background: #fff8e9;
+        border: 1px solid #f0dfb9;
+        border-radius: 12px;
+        padding: 19px;
+    }
+
+    .winner-card h3 {
+        margin: 0 0 8px;
+        color: #89621c;
+        font-size: 15px;
+    }
+
+    .winner-card p {
+        margin: 0;
+        color: #806a40;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .winner-card strong {
+        color: #6e4e0e;
+    }
+
+    .table-container {
+        overflow-x: auto;
+    }
+
+    .history-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 650px;
+    }
+
+    .history-table th {
+        padding: 12px;
+        background: #f8f5f6;
+        color: #777;
+        font-size: 11px;
+        text-align: left;
+        text-transform: uppercase;
+    }
+
+    .history-table td {
+        padding: 14px 12px;
+        border-bottom: 1px solid #eee;
+        color: #555;
+        font-size: 13px;
+    }
+
+    .history-table tr:hover td {
+        background: #fcfafb;
+    }
+
+    .history-table a {
+        color: #701e32;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .history-table a:hover {
+        text-decoration: underline;
+    }
+
+    .amount {
+        color: #701e32 !important;
+        font-weight: 750;
+    }
+
+    .empty-history {
+        padding: 35px 15px;
+        text-align: center;
+        color: #999;
+        font-size: 13px;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+        color: #777;
+        font-size: 12px;
+    }
+
+    .pagination a {
+        color: #701e32;
+        font-weight: 700;
+        text-decoration: none;
+        padding: 7px 12px;
+        border: 1px solid #eadde1;
+        border-radius: 7px;
+    }
+
+    .pagination a:hover {
+        background: #f8edf0;
+    }
+
+    .badge-success {
+        display: inline-block;
+        padding: 5px 10px;
+        background: #e2f5e9;
+        color: #16834b;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .badge-danger {
+        display: inline-block;
+        padding: 5px 10px;
+        background: #fde5e7;
+        color: #bd3545;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    @media (max-width: 950px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .form-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 550px) {
+        .stats-grid,
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .section-card {
+            padding: 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<section class="content-section client-detail">
+
+    <!-- ENCABEZADO -->
+
+    <div class="client-header">
+        <div>
+            <h2>{{ cliente.nombre }}</h2>
+            <p>Información general e historial de compras del cliente.</p>
+        </div>
+
+        <div class="client-actions">
+            <a href="{% url 'clientes:editar' cliente.pk %}"
+               class="btn btn-primary">
+                Editar cliente
+            </a>
+
+            <a href="{% url 'clientes:lista' %}"
+               class="btn btn-secondary">
+                Volver
+            </a>
+        </div>
+    </div>
+
+
+    <!-- ESTADÍSTICAS DE COMPRAS -->
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <small>TOTAL COMPRADO</small>
+            <strong>Bs {{ total_comprado|floatformat:2 }}</strong>
+            <p>Compras confirmadas</p>
+        </div>
+
+        <div class="stat-card">
+            <small>CANTIDAD DE COMPRAS</small>
+            <strong>{{ cantidad_compras }}</strong>
+            <p>Ventas confirmadas</p>
+        </div>
+
+        <div class="stat-card">
+            <small>COMPRAS DEL MES</small>
+            <strong>Bs {{ total_mes_cliente|floatformat:2 }}</strong>
+            <p>{{ nombre_mes }}</p>
+        </div>
+
+        <div class="stat-card">
+            <small>COMPRAS ESTE MES</small>
+            <strong>{{ cantidad_mes_cliente }}</strong>
+            <p>Operaciones confirmadas</p>
+        </div>
+
+    </div>
+
+
+    <!-- RECONOCIMIENTO DEL MEJOR CLIENTE -->
+
+    {% if cliente_es_top_mes %}
+
+        <div class="winner-card">
+            <h3>🏆 ¡Cliente destacado del mes!</h3>
+            <p>
+                <strong>{{ cliente.nombre }}</strong> es el cliente que más
+                ha comprado durante {{ nombre_mes }}.
+                Su compra acumulada del mes es de
+                <strong>Bs {{ total_mes_cliente|floatformat:2 }}</strong>.
+            </p>
+        </div>
+
+    {% elif top_cliente_mes %}
+
+        <div class="winner-card">
+            <h3>🏆 Mejor cliente del mes</h3>
+            <p>
+                El cliente destacado de {{ nombre_mes }} es
+                <strong>{{ top_cliente_mes.nombre }}</strong>,
+                con compras confirmadas por
+                <strong>Bs {{ top_cliente_mes.total_mes|floatformat:2 }}</strong>.
+            </p>
+        </div>
+
+    {% endif %}
+
+
+    <!-- INFORMACIÓN PERSONAL -->
+
+    <div class="section-card">
+
+        <h3>Información del cliente</h3>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Nombre completo</label>
+                <p>{{ cliente.nombre }}</p>
+            </div>
+
+            <div class="form-group">
+                <label>Teléfono</label>
+                <p>{{ cliente.telefono|default:"No registrado" }}</p>
+            </div>
+
+            <div class="form-group">
+                <label>CI / NIT</label>
+                <p>{{ cliente.ci_nit|default:"No registrado" }}</p>
+            </div>
+
+            <div class="form-group">
+                <label>Dirección</label>
+                <p>{{ cliente.direccion|default:"No registrada" }}</p>
+            </div>
+
+            <div class="form-group">
+                <label>Estado</label>
+                {% if cliente.activo %}
+                    <span class="badge-success">Activo</span>
+                {% else %}
+                    <span class="badge-danger">Inactivo</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label>Fecha de registro</label>
+                <p>{{ cliente.creado_en|date:"d/m/Y H:i" }}</p>
+            </div>
+
+            <div class="form-group">
+                <label>Última compra</label>
+                <p>
+                    {% if ultima_compra %}
+                        {{ ultima_compra|date:"d/m/Y H:i" }}
+                    {% else %}
+                        Todavía no realizó compras.
+                    {% endif %}
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- HISTORIAL DE COMPRAS -->
+
+    <div class="section-card">
+
+        <h3>Historial de compras</h3>
+
+        <div class="table-container">
+
+            <table class="history-table">
+
+                <thead>
+                    <tr>
+                        <th>N.º de venta</th>
+                        <th>Fecha</th>
+                        <th>Método de pago</th>
+                        <th>Responsable</th>
+                        <th>Total</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for venta in ventas %}
+
+                    <tr>
+                        <td>
+                            <strong>{{ venta.numero }}</strong>
+                        </td>
+
+                        <td>
+                            {{ venta.fecha|date:"d/m/Y H:i" }}
+                        </td>
+
+                        <td>
+                            {{ venta.get_metodo_pago_display }}
+                        </td>
+
+                        <td>
+                            {{ venta.usuario.username }}
+                        </td>
+
+                        <td class="amount">
+                            Bs {{ venta.total|floatformat:2 }}
+                        </td>
+
+                        <td>
+                            <a href="{% url 'ventas:detalle' venta.pk %}">
+                                Ver venta
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="empty-history">
+                            Este cliente todavía no tiene compras confirmadas.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- PAGINACIÓN -->
+
+        {% if page_obj.paginator.num_pages > 1 %}
+
+        <div class="pagination">
+
+            <span>
+                Página {{ page_obj.number }}
+                de {{ page_obj.paginator.num_pages }}
+            </span>
+
+            <div class="client-actions">
+
+                {% if page_obj.has_previous %}
+                    <a href="?page=1">Primera</a>
+                    <a href="?page={{ page_obj.previous_page_number }}">
+                        Anterior
+                    </a>
+                {% endif %}
+
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}">
+                        Siguiente
+                    </a>
+                    <a href="?page={{ page_obj.paginator.num_pages }}">
+                        Última
+                    </a>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

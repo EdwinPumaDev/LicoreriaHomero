@@ -1,0 +1,82 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    {% if modo_edicion %}Editar cliente{% else %}Nuevo cliente{% endif %}
+    | Licorería Homero
+{% endblock %}
+
+{% block breadcrumb %}
+    LICORERÍA HOMERO / CLIENTES /
+    <strong>{% if modo_edicion %}EDITAR{% else %}NUEVO CLIENTE{% endif %}</strong>
+{% endblock %}
+
+{% block page_title %}
+    {% if modo_edicion %}Editar cliente{% else %}Registrar cliente{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="content-section">
+
+    <div class="section-header">
+        <div>
+            <h2>{% if modo_edicion %}Editar cliente{% else %}Nuevo cliente{% endif %}</h2>
+            <p>Completa los datos del cliente.</p>
+        </div>
+
+        <a href="{% url 'clientes:lista' %}" class="btn btn-secondary">
+            ← Volver
+        </a>
+    </div>
+
+    <div class="form-card">
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-grid">
+
+                {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small>{{ field.help_text }}</small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <small class="field-error">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'clientes:lista' %}"
+                   class="btn btn-secondary">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    {% if modo_edicion %}
+                        Guardar cambios
+                    {% else %}
+                        Registrar cliente
+                    {% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+
+</section>
+{% endblock %}

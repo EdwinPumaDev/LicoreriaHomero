@@ -1,80 +1,96 @@
 
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Personalización | Licorería Homero{% endblock %}
 
 {% block breadcrumb %}
-LICORERÍA HOMERO / <strong>PERSONALIZACIÓN</strong>
+    CONFIGURACIÓN / <strong>PERSONALIZACIÓN</strong>
 {% endblock %}
 
 {% block page_title %}Personalización del sistema{% endblock %}
 
-{% block content %}
-
+{% block extra_css %}
 <style>
-    .personalizacion-container {
+    .personalizacion-contenedor {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         gap: 22px;
+        max-width: 1200px;
+        margin: 0 auto;
     }
 
     .personalizacion-card {
-        background: var(--card-bg, #ffffff);
-        border: 1px solid var(--border-color, #e5e5e5);
-        border-radius: 12px;
-        padding: 24px;
+        background: var(--color-tarjeta-personalizado, #FFFFFF);
+        border: 1px solid var(--color-borde, #EAE5E9);
+        border-radius: 16px;
+        padding: 25px;
+        box-shadow: 0 5px 18px rgba(0,0,0,.045);
+        min-width: 0;
     }
 
     .personalizacion-card h2 {
-        font-size: 17px;
-        margin: 0 0 6px;
+        color: var(--color-principal, #701E32);
+        font-size: 19px;
+        margin: 0 0 7px;
     }
 
-    .personalizacion-card > p {
-        color: #888;
+    .personalizacion-descripcion {
+        color: var(--color-texto-secundario, #888);
         font-size: 13px;
-        margin: 0 0 22px;
+        margin-bottom: 23px;
+        line-height: 1.6;
     }
 
     .personalizacion-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px;
+        gap: 19px;
     }
 
-    .campo-personalizacion {
+    .personalizacion-campo {
         display: flex;
         flex-direction: column;
         gap: 8px;
+        min-width: 0;
     }
 
-    .campo-personalizacion label {
+    .personalizacion-campo label {
         font-size: 13px;
-        font-weight: 600;
+        font-weight: 700;
+        color: var(--color-texto-personalizado, #333);
     }
 
-    .campo-personalizacion input:not([type="color"]),
-    .campo-personalizacion select {
+    .personalizacion-campo input:not([type="color"]),
+    .personalizacion-campo select {
         width: 100%;
-        min-height: 42px;
+        min-height: 43px;
+        border: 1px solid var(--color-borde, #DDD);
+        border-radius: 9px;
         padding: 10px 12px;
-        border: 1px solid #ddd;
-        border-radius: 7px;
-        background: #fff;
-        color: #333;
-        box-sizing: border-box;
+        background: var(--fondo-input, #FFF);
+        color: var(--color-texto-personalizado, #333);
+        outline: none;
+        transition: .2s;
     }
 
-    .campo-personalizacion input[type="color"] {
+    .personalizacion-campo input:focus,
+    .personalizacion-campo select:focus {
+        border-color: var(--color-principal, #701E32);
+        box-shadow: 0 0 0 3px rgba(112,30,50,.10);
+    }
+
+    .personalizacion-campo input[type="color"] {
         width: 100%;
-        height: 44px;
+        height: 45px;
         padding: 4px;
-        border: 1px solid #ddd;
-        border-radius: 7px;
+        border: 1px solid var(--color-borde, #DDD);
+        border-radius: 9px;
+        background: transparent;
         cursor: pointer;
     }
 
-    .campo-personalizacion input[type="file"] {
+    .personalizacion-campo input[type="file"] {
         font-size: 12px;
     }
 
@@ -82,91 +98,91 @@ LICORERÍA HOMERO / <strong>PERSONALIZACIÓN</strong>
         grid-column: 1 / -1;
     }
 
-    .archivo-actual {
-        font-size: 12px;
-        color: #777;
+    .personalizacion-separador {
+        border: 0;
+        border-top: 1px solid var(--color-borde, #EAE5E9);
+        margin: 25px 0;
     }
 
-    .acciones-personalizacion {
+    .personalizacion-preview {
+        border: 1px solid var(--color-borde, #DDD);
+        border-radius: 13px;
+        padding: 18px;
+        background: var(--color-fondo-personalizado, #F5F5F5);
+        transition: background .2s;
+    }
+
+    .preview-tarjeta {
+        background: var(--color-tarjeta-personalizado, #FFF);
+        border: 1px solid rgba(0,0,0,.08);
+        border-radius: 11px;
+        padding: 17px;
+        margin-top: 12px;
+        transition: background .2s;
+    }
+
+    .preview-etiqueta {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--color-principal, #701E32);
+        text-transform: uppercase;
+        letter-spacing: .7px;
+    }
+
+    .preview-titulo {
+        font-size: 17px;
+        font-weight: 800;
+        margin: 7px 0;
+        color: var(--color-texto-personalizado, #333);
+    }
+
+    .preview-texto {
+        font-size: 13px;
+        color: var(--color-texto-personalizado, #333);
+        opacity: .8;
+    }
+
+    .preview-boton {
+        display: inline-block;
+        margin-top: 12px;
+        background: var(--color-principal, #701E32);
+        color: #FFF;
+        border-radius: 7px;
+        padding: 9px 15px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .personalizacion-acciones {
         display: flex;
         justify-content: flex-end;
         gap: 12px;
         margin-top: 22px;
+        flex-wrap: wrap;
     }
 
     .btn-guardar-personalizacion {
-        background: var(--color-principal, #701E32);
-        color: white;
-        border: none;
-        border-radius: 7px;
+        border: 0;
+        border-radius: 9px;
         padding: 12px 22px;
-        font-weight: 600;
+        color: #FFF;
+        background: var(--color-principal, #701E32);
+        font-weight: 700;
         cursor: pointer;
+        transition: .2s;
     }
 
     .btn-guardar-personalizacion:hover {
-        opacity: .9;
+        filter: brightness(1.12);
+        transform: translateY(-1px);
     }
 
-    .error-personalizacion {
-        color: #c62828;
+    .personalizacion-error {
+        color: #C62828;
         font-size: 12px;
     }
 
-    .mensaje-personalizacion {
-        padding: 12px 15px;
-        border-radius: 7px;
-        margin-bottom: 18px;
-        background: #e8f5e9;
-        color: #256029;
-    }
-
-    /* ==========================================
-       CORRECCIONES PARA EL TEMA OSCURO
-    =========================================== */
-
-    html[data-theme="oscuro"] .personalizacion-card {
-        background: #222226;
-        border-color: #39393F;
-        color: #F1F1F1;
-    }
-
-    html[data-theme="oscuro"] .personalizacion-card h2,
-    html[data-theme="oscuro"] .personalizacion-card label {
-        color: #F1F1F1;
-    }
-
-    html[data-theme="oscuro"] .personalizacion-card > p {
-        color: #B0ADB5;
-    }
-
-    html[data-theme="oscuro"] .campo-personalizacion input:not([type="color"]),
-    html[data-theme="oscuro"] .campo-personalizacion select {
-        background: #303036 !important;
-        color: #F5F5F5 !important;
-        border-color: #505057 !important;
-    }
-
-    html[data-theme="oscuro"] .campo-personalizacion input[type="file"] {
-        color: #E5E5E5 !important;
-    }
-
-    html[data-theme="oscuro"] .campo-personalizacion input[type="color"] {
-        background: #303036;
-        border-color: #505057;
-    }
-
-    html[data-theme="oscuro"] .archivo-actual {
-        color: #B9B4BE;
-    }
-
-    html[data-theme="oscuro"] .mensaje-personalizacion {
-        background: #203A2D;
-        color: #B9E8C9;
-        border: 1px solid #35634A;
-    }
-
-    @media (max-width: 700px) {
+    @media (max-width: 650px) {
         .personalizacion-grid {
             grid-template-columns: 1fr;
         }
@@ -174,111 +190,284 @@ LICORERÍA HOMERO / <strong>PERSONALIZACIÓN</strong>
         .campo-completo {
             grid-column: auto;
         }
+
+        .personalizacion-card {
+            padding: 18px;
+        }
     }
 </style>
+{% endblock %}
 
-<div class="personalizacion-container">
+{% block content %}
 
-    {% if messages %}
-        {% for message in messages %}
-            <div class="mensaje-personalizacion">
-                {{ message }}
-            </div>
-        {% endfor %}
-    {% endif %}
+<form method="POST"
+      enctype="multipart/form-data"
+      id="formPersonalizacion">
 
-    <form method="POST" enctype="multipart/form-data">
-        {% csrf_token %}
+    {% csrf_token %}
 
-        <div class="personalizacion-card">
+    <div class="personalizacion-contenedor">
+
+        <!-- IDENTIDAD DEL NEGOCIO -->
+        <section class="personalizacion-card">
+
             <h2>Identidad del negocio</h2>
-            <p>Configura la información que identifica a tu licorería.</p>
+
+            <p class="personalizacion-descripcion">
+                Administra los datos generales que identifican a Licorería Homero.
+            </p>
 
             <div class="personalizacion-grid">
 
-                {% for field in formulario %}
-                    {% if field.name == "nombre_comercial" or field.name == "nombre_sistema" or field.name == "propietario" or field.name == "nit" or field.name == "direccion" or field.name == "telefono" or field.name == "logo" or field.name == "favicon" %}
+                <div class="personalizacion-campo">
+                    <label for="{{ formulario.nombre_comercial.id_for_label }}">
+                        Nombre comercial
+                    </label>
+                    {{ formulario.nombre_comercial }}
+                    {{ formulario.nombre_comercial.errors }}
+                </div>
 
-                        <div class="campo-personalizacion {% if field.name == 'direccion' %}campo-completo{% endif %}">
+                <div class="personalizacion-campo">
+                    <label for="{{ formulario.nombre_sistema.id_for_label }}">
+                        Nombre del sistema
+                    </label>
+                    {{ formulario.nombre_sistema }}
+                    {{ formulario.nombre_sistema.errors }}
+                </div>
 
-                            <label for="{{ field.id_for_label }}">
-                                {{ field.label }}
-                            </label>
+                <div class="personalizacion-campo">
+                    <label for="{{ formulario.propietario.id_for_label }}">
+                        Propietario
+                    </label>
+                    {{ formulario.propietario }}
+                    {{ formulario.propietario.errors }}
+                </div>
 
-                            {{ field }}
+                <div class="personalizacion-campo">
+                    <label for="{{ formulario.nit.id_for_label }}">NIT</label>
+                    {{ formulario.nit }}
+                    {{ formulario.nit.errors }}
+                </div>
 
-                            {% if field.name == "logo" and configuracion.logo %}
-                                <span class="archivo-actual">
-                                    Logo actual: {{ configuracion.logo.name }}
-                                </span>
-                            {% endif %}
+                <div class="personalizacion-campo">
+                    <label for="{{ formulario.telefono.id_for_label }}">
+                        Teléfono
+                    </label>
+                    {{ formulario.telefono }}
+                    {{ formulario.telefono.errors }}
+                </div>
 
-                            {% if field.name == "favicon" and configuracion.favicon %}
-                                <span class="archivo-actual">
-                                    Favicon actual: {{ configuracion.favicon.name }}
-                                </span>
-                            {% endif %}
+                <div class="personalizacion-campo">
+                    <label for="{{ formulario.direccion.id_for_label }}">
+                        Dirección
+                    </label>
+                    {{ formulario.direccion }}
+                    {{ formulario.direccion.errors }}
+                </div>
 
-                            {% for error in field.errors %}
-                                <span class="error-personalizacion">
-                                    {{ error }}
-                                </span>
-                            {% endfor %}
+                <div class="personalizacion-campo">
+                    <label for="{{ formulario.logo.id_for_label }}">
+                        Logo del negocio
+                    </label>
+                    {{ formulario.logo }}
+                    {{ formulario.logo.errors }}
+                </div>
 
-                        </div>
-
-                    {% endif %}
-                {% endfor %}
+                <div class="personalizacion-campo">
+                    <label for="{{ formulario.favicon.id_for_label }}">
+                        Favicon
+                    </label>
+                    {{ formulario.favicon }}
+                    {{ formulario.favicon.errors }}
+                </div>
 
             </div>
-        </div>
+        </section>
 
-        <div class="personalizacion-card" style="margin-top:22px;">
+        <!-- APARIENCIA -->
+        <section class="personalizacion-card">
 
             <h2>Apariencia del sistema</h2>
-            <p>Personaliza los colores, la tipografía y el tema visual.</p>
+
+            <p class="personalizacion-descripcion">
+                Personaliza los colores y el estilo visual del panel administrativo.
+                Los cambios guardados se aplicarán al sistema.
+            </p>
 
             <div class="personalizacion-grid">
 
-                {% for field in formulario %}
-                    {% if field.name == "color_principal" or field.name == "color_secundario" or field.name == "color_fondo" or field.name == "color_texto" or field.name == "tipografia" or field.name == "tema" %}
+                <div class="personalizacion-campo">
+                    <label for="{{ formulario.color_principal.id_for_label }}">
+                        Color principal
+                    </label>
+                    {{ formulario.color_principal }}
+                    {{ formulario.color_principal.errors }}
+                </div>
 
-                        <div class="campo-personalizacion">
+                <div class="personalizacion-campo">
+                    <label for="{{ formulario.color_secundario.id_for_label }}">
+                        Color secundario
+                    </label>
+                    {{ formulario.color_secundario }}
+                    {{ formulario.color_secundario.errors }}
+                </div>
 
-                            <label for="{{ field.id_for_label }}">
-                                {{ field.label }}
-                            </label>
+                <div class="personalizacion-campo">
+                    <label for="{{ formulario.color_fondo.id_for_label }}">
+                        Color del fondo general
+                    </label>
+                    {{ formulario.color_fondo }}
+                    {{ formulario.color_fondo.errors }}
+                </div>
 
-                            {{ field }}
+                <div class="personalizacion-campo">
+                    <label for="{{ formulario.color_tarjeta.id_for_label }}">
+                        Color de las tarjetas y paneles
+                    </label>
+                    {{ formulario.color_tarjeta }}
+                    {{ formulario.color_tarjeta.errors }}
+                </div>
 
-                            {% for error in field.errors %}
-                                <span class="error-personalizacion">
-                                    {{ error }}
-                                </span>
-                            {% endfor %}
+                <div class="personalizacion-campo">
+                    <label for="{{ formulario.color_texto.id_for_label }}">
+                        Color del texto
+                    </label>
+                    {{ formulario.color_texto }}
+                    {{ formulario.color_texto.errors }}
+                </div>
 
-                        </div>
+                <div class="personalizacion-campo">
+                    <label for="{{ formulario.tipografia.id_for_label }}">
+                        Tipografía
+                    </label>
+                    {{ formulario.tipografia }}
+                    {{ formulario.tipografia.errors }}
+                </div>
 
-                    {% endif %}
-                {% endfor %}
+                <div class="personalizacion-campo campo-completo">
+                    <label for="{{ formulario.tema.id_for_label }}">
+                        Tema visual
+                    </label>
+                    {{ formulario.tema }}
+                    {{ formulario.tema.errors }}
+                </div>
 
             </div>
-        </div>
 
-        {% if formulario.non_field_errors %}
-            <div class="error-personalizacion">
-                {{ formulario.non_field_errors }}
+            <hr class="personalizacion-separador">
+
+            <!-- VISTA PREVIA -->
+            <h2>Vista previa</h2>
+
+            <p class="personalizacion-descripcion">
+                Observa cómo se verían los colores seleccionados.
+            </p>
+
+            <div class="personalizacion-preview" id="previewFondo">
+
+                <span class="preview-etiqueta">Licorería Homero</span>
+
+                <div class="preview-tarjeta" id="previewTarjeta">
+
+                    <div class="preview-etiqueta">Panel de ejemplo</div>
+
+                    <div class="preview-titulo" id="previewTitulo">
+                        Personalización del sistema
+                    </div>
+
+                    <p class="preview-texto" id="previewTexto">
+                        Así se visualizarán las tarjetas y el contenido
+                        con los colores seleccionados.
+                    </p>
+
+                    <span class="preview-boton" id="previewBoton">
+                        Ejemplo de botón
+                    </span>
+
+                </div>
             </div>
-        {% endif %}
 
-        <div class="acciones-personalizacion">
-            <button type="submit" class="btn-guardar-personalizacion">
-                Guardar personalización
-            </button>
-        </div>
+            <div class="personalizacion-acciones">
+                <button type="submit" class="btn-guardar-personalizacion">
+                    Guardar personalización
+                </button>
+            </div>
 
-    </form>
+        </section>
 
-</div>
+    </div>
+
+</form>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const colorPrincipal = document.getElementById(
+        "{{ formulario.color_principal.id_for_label }}"
+    );
+
+    const colorFondo = document.getElementById(
+        "{{ formulario.color_fondo.id_for_label }}"
+    );
+
+    const colorTarjeta = document.getElementById(
+        "{{ formulario.color_tarjeta.id_for_label }}"
+    );
+
+    const colorTexto = document.getElementById(
+        "{{ formulario.color_texto.id_for_label }}"
+    );
+
+    const tipografia = document.getElementById(
+        "{{ formulario.tipografia.id_for_label }}"
+    );
+
+    const previewFondo = document.getElementById("previewFondo");
+    const previewTarjeta = document.getElementById("previewTarjeta");
+    const previewTitulo = document.getElementById("previewTitulo");
+    const previewTexto = document.getElementById("previewTexto");
+    const previewBoton = document.getElementById("previewBoton");
+
+    function actualizarVistaPrevia() {
+
+        if (colorFondo && previewFondo) {
+            previewFondo.style.backgroundColor = colorFondo.value;
+        }
+
+        if (colorTarjeta && previewTarjeta) {
+            previewTarjeta.style.backgroundColor = colorTarjeta.value;
+        }
+
+        if (colorPrincipal && previewBoton) {
+            previewBoton.style.backgroundColor = colorPrincipal.value;
+            previewBoton.style.color = "#FFFFFF";
+        }
+
+        if (colorPrincipal) {
+            document.querySelectorAll(".preview-etiqueta").forEach(function (elemento) {
+                elemento.style.color = colorPrincipal.value;
+            });
+        }
+
+        if (colorTexto) {
+            previewTitulo.style.color = colorTexto.value;
+            previewTexto.style.color = colorTexto.value;
+        }
+
+        if (tipografia) {
+            previewFondo.style.fontFamily = tipografia.value + ", Arial, sans-serif";
+        }
+    }
+
+    [colorPrincipal, colorFondo, colorTarjeta, colorTexto, tipografia]
+        .filter(Boolean)
+        .forEach(function (campo) {
+            campo.addEventListener("input", actualizarVistaPrevia);
+            campo.addEventListener("change", actualizarVistaPrevia);
+        });
+
+    actualizarVistaPrevia();
+});
+</script>
 
 {% endblock %}

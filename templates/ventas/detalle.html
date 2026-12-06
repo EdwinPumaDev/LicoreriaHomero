@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Detalle de venta | Licorería Homero{% endblock %}
@@ -386,6 +385,30 @@
                             {% endif %}
                         </strong>
                     </div>
+
+                    <!-- INFORMACIÓN DEL CLIENTE -->
+                    <div class="info-item">
+                        <small>Cliente</small>
+                        <strong>
+                            {% if venta.cliente %}
+                                {{ venta.cliente.nombre }}
+                            {% else %}
+                                Venta sin cliente
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                    {% if venta.cliente %}
+                        <div class="info-item">
+                            <small>Teléfono del cliente</small>
+                            <strong>{{ venta.cliente.telefono|default:"No registrado" }}</strong>
+                        </div>
+
+                        <div class="info-item">
+                            <small>CI / NIT</small>
+                            <strong>{{ venta.cliente.ci_nit|default:"No registrado" }}</strong>
+                        </div>
+                    {% endif %}
 
                     <div class="info-item">
                         <small>Método de pago</small>

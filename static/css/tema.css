@@ -520,3 +520,358 @@ html[data-theme="oscuro"] body .main-content .products-page .action-delete {
     background: #492B30 !important;
     color: #FFAAAA !important;
 }
+
+/* =====================================================
+   LICORERÍA HOMERO - MENÚ LATERAL PREMIUM
+   Diseño vino, dorado y efectos luminosos
+===================================================== */
+
+.sidebar {
+    position: fixed !important;
+    background: linear-gradient(
+        145deg,
+        #260713,
+        #4b0b25,
+        #701e32,
+        #350817,
+        #260713
+    ) !important;
+
+    background-size: 300% 300% !important;
+    animation: fondoSidebar 14s ease infinite;
+
+    border-right: 2px solid rgba(212, 175, 55, 0.65) !important;
+    box-shadow:
+        5px 0 25px rgba(50, 0, 20, 0.25),
+        inset -1px 0 12px rgba(212, 175, 55, 0.08) !important;
+
+    color: #ffffff !important;
+}
+
+/* Movimiento suave del fondo */
+@keyframes fondoSidebar {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Nombre del negocio */
+.sidebar .brand {
+    color: #ffffff !important;
+    text-decoration: none;
+}
+
+.sidebar .brand strong,
+.sidebar .brand small {
+    color: #ffffff !important;
+    letter-spacing: 0.5px;
+}
+
+.sidebar .brand-mark {
+    background: linear-gradient(145deg, #a50035, #65001f) !important;
+    color: #ffffff !important;
+    border: 2px solid #d4af37;
+    box-shadow:
+        0 0 10px rgba(212, 175, 55, 0.45),
+        0 0 22px rgba(212, 175, 55, 0.18);
+}
+
+/* Título del menú */
+.sidebar .menu-label {
+    color: #e6c879 !important;
+    letter-spacing: 2px;
+    font-weight: 800;
+}
+
+/* Opciones del menú */
+.sidebar .nav-item {
+    position: relative;
+    overflow: hidden;
+
+    color: #f4eaf0 !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    border-radius: 11px;
+
+    transition:
+        background .3s ease,
+        color .3s ease,
+        transform .3s ease,
+        box-shadow .3s ease,
+        border-color .3s ease;
+}
+
+/* Iconos */
+.sidebar .nav-item span {
+    color: #e2c16c !important;
+    transition: transform .3s ease;
+}
+
+/* Efecto al pasar el cursor */
+.sidebar .nav-item:hover {
+    background: linear-gradient(
+        100deg,
+        rgba(212, 175, 55, 0.22),
+        rgba(255, 255, 255, 0.08)
+    ) !important;
+
+    border-color: rgba(212, 175, 55, 0.55) !important;
+    color: #ffffff !important;
+
+    transform: translateX(5px);
+
+    box-shadow:
+        0 0 12px rgba(212, 175, 55, 0.16);
+}
+
+.sidebar .nav-item:hover span {
+    transform: scale(1.15);
+}
+
+/* Efecto brillante que recorre el botón */
+.sidebar .nav-item::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 70%;
+    height: 100%;
+
+    background: linear-gradient(
+        110deg,
+        transparent,
+        rgba(255, 255, 255, 0.16),
+        transparent
+    );
+
+    transition: left .6s ease;
+    pointer-events: none;
+}
+
+.sidebar .nav-item:hover::before {
+    left: 140%;
+}
+
+/* Opción seleccionada */
+.sidebar .nav-item.active {
+    background: linear-gradient(
+        105deg,
+        #8b1237,
+        #641027
+    ) !important;
+
+    color: #ffffff !important;
+    border: 1px solid #e0bd65 !important;
+
+    box-shadow:
+        0 0 12px rgba(212, 175, 55, 0.25),
+        inset 0 0 12px rgba(255, 255, 255, 0.06);
+}
+
+.sidebar .nav-item.active span {
+    color: #f4d47e !important;
+}
+
+/* Parte inferior y cerrar sesión */
+.sidebar .sidebar-bottom {
+    border-top: 1px solid rgba(212, 175, 55, 0.35) !important;
+}
+
+.sidebar .logout-button {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.07) !important;
+    border: 1px solid rgba(212, 175, 55, 0.35) !important;
+    border-radius: 10px;
+
+    transition: all .3s ease;
+}
+
+.sidebar .logout-button:hover {
+    background: #8b1237 !important;
+    border-color: #e0bd65 !important;
+    box-shadow: 0 0 14px rgba(212, 175, 55, 0.25);
+}
+
+/* Barra de desplazamiento */
+.sidebar {
+    scrollbar-color: #b99546 #350817;
+}
+
+/* Accesibilidad: reducir movimiento si el usuario lo solicita */
+@media (prefers-reduced-motion: reduce) {
+    .sidebar {
+        animation: none !important;
+    }
+
+    .sidebar *,
+    .sidebar *::before {
+        transition: none !important;
+    }
+}
+
+/* ==========================================================
+   LICORERÍA HOMERO - COLORES PERSONALIZABLES
+   Fondo general y tarjetas de todo el sistema
+========================================================== */
+
+:root {
+    --fondo-tarjeta: var(--color-tarjeta-personalizado, #FFFFFF);
+}
+
+/* FONDO GENERAL */
+
+html body,
+html .app-layout,
+html .main-content {
+    background-color: var(--color-fondo-personalizado, #F5F5F5) !important;
+}
+
+/* TARJETAS Y PANELES EN TEMA CLARO */
+
+html[data-theme="claro"] .stat-card,
+html[data-theme="claro"] .content-card,
+html[data-theme="claro"] .filter-card,
+html[data-theme="claro"] .form-card,
+html[data-theme="claro"] .personalizacion-card,
+html[data-theme="claro"] .user-chip,
+html[data-theme="claro"] .period-label,
+html[data-theme="claro"] .metric-card,
+html[data-theme="claro"] .catalog-card,
+html[data-theme="claro"] .module-notice,
+html[data-theme="claro"] .table-container {
+    background-color: var(--color-tarjeta-personalizado, #FFFFFF) !important;
+}
+
+/* TARJETAS Y PANELES EN TEMA OSCURO */
+
+html[data-theme="oscuro"] {
+    --fondo-tarjeta: var(--color-tarjeta-personalizado, #222226);
+}
+
+html[data-theme="oscuro"] .stat-card,
+html[data-theme="oscuro"] .content-card,
+html[data-theme="oscuro"] .filter-card,
+html[data-theme="oscuro"] .form-card,
+html[data-theme="oscuro"] .personalizacion-card,
+html[data-theme="oscuro"] .user-chip,
+html[data-theme="oscuro"] .period-label,
+html[data-theme="oscuro"] .metric-card,
+html[data-theme="oscuro"] .catalog-card,
+html[data-theme="oscuro"] .module-notice,
+html[data-theme="oscuro"] .table-container {
+    background-color: var(--color-tarjeta-personalizado, #222226) !important;
+}
+
+/* TRANSICIÓN SUAVE */
+
+.stat-card,
+.content-card,
+.filter-card,
+.form-card,
+.personalizacion-card,
+.user-chip,
+.metric-card,
+.catalog-card,
+.table-container {
+    transition: background-color .25s ease, border-color .25s ease;
+}
+
+/* =====================================================
+   REPORTES - INTEGRACIÓN DEFINITIVA CON TEMA GLOBAL
+===================================================== */
+
+.reports-container {
+    color: var(--color-texto-personalizado, #333333);
+}
+
+/* Textos secundarios */
+.reports-intro,
+.report-card-note,
+.section-heading span,
+.filter-field label {
+    color: var(--color-texto-secundario, #777777);
+}
+
+/* Tarjetas y paneles */
+.report-card,
+.report-section,
+.report-filter {
+    background-color: var(--fondo-tarjeta, #FFFFFF);
+    border-color: var(--color-borde, #EAE5E9);
+}
+
+/* Campos */
+.report-filter input {
+    background-color: var(--fondo-input, #FFFFFF);
+    color: var(--color-texto-personalizado, #333333);
+    border-color: var(--color-borde, #EAE5E9);
+}
+
+/* Filtros rápidos */
+.quick-filter {
+    background-color: var(--fondo-tarjeta, #FFFFFF);
+    color: var(--color-texto-personalizado, #333333);
+    border: 1px solid var(--color-borde, #EAE5E9);
+}
+
+.quick-filter:hover,
+.quick-filter.active {
+    background-color: var(--color-hover, #F8F2F4);
+    color: var(--color-principal, #701E32);
+    border-color: var(--color-principal, #701E32);
+}
+
+/* Encabezados de tablas */
+.report-table th {
+    background-color: var(--color-tabla-cabecera, #FCFBFC);
+    color: var(--color-texto-secundario, #777777);
+}
+
+/* Celdas */
+.report-table td {
+    color: var(--color-texto-personalizado, #333333);
+    border-color: var(--color-borde, #EAE5E9);
+}
+
+.report-table tbody tr:hover {
+    background-color: var(--color-hover, #F8F2F4);
+}
+
+/* Tema oscuro */
+html[data-theme="oscuro"] .report-card,
+html[data-theme="oscuro"] .report-section,
+html[data-theme="oscuro"] .report-filter {
+    background-color: var(--fondo-tarjeta, #222226);
+    border-color: var(--color-borde, #39393F);
+}
+
+html[data-theme="oscuro"] .report-card-value,
+html[data-theme="oscuro"] .section-heading h2,
+html[data-theme="oscuro"] .filter-title,
+html[data-theme="oscuro"] .report-table td,
+html[data-theme="oscuro"] .total-row {
+    color: var(--color-texto-personalizado, #F1F1F1);
+}
+
+html[data-theme="oscuro"] .report-intro,
+html[data-theme="oscuro"] .report-card-note,
+html[data-theme="oscuro"] .section-heading span {
+    color: var(--color-texto-secundario, #B0ADB5);
+}
+
+html[data-theme="oscuro"] .report-table th {
+    background-color: var(--color-tabla-cabecera, #2B2B30);
+    color: var(--color-texto-secundario, #B0ADB5);
+}
+
+html[data-theme="oscuro"] .quick-filter {
+    background-color: var(--fondo-input, #2D2D32);
+    color: var(--color-texto-personalizado, #F1F1F1);
+    border-color: var(--color-borde, #39393F);
+}
+
+html[data-theme="oscuro"] .filter-field input {
+    background-color: var(--fondo-input, #2D2D32);
+    color: var(--color-texto-personalizado, #F1F1F1);
+    border-color: var(--color-borde, #39393F);
+}

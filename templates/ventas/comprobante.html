@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Comprobante {{ venta.numero }} | Licorería Homero{% endblock %}
@@ -97,6 +96,14 @@
     }
 
     .receipt-logo {
+        width: 58px;
+        height: 58px;
+        object-fit: contain;
+        border-radius: 11px;
+        display: block;
+    }
+
+    .receipt-logo-fallback {
         width: 48px;
         height: 48px;
         border-radius: 11px;
@@ -172,6 +179,7 @@
     .receipt-info-item strong {
         color: #39333a;
         font-size: 13px;
+        overflow-wrap: anywhere;
     }
 
     .receipt-section-title {
@@ -361,6 +369,7 @@
 
         .receipt-status,
         .receipt-logo,
+        .receipt-logo-fallback,
         .receipt-total {
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
@@ -410,7 +419,15 @@
 
             <div class="receipt-brand">
 
-                <div class="receipt-logo">H</div>
+                {% if configuracion_sistema.logo %}
+                    <img
+                        src="{{ configuracion_sistema.logo.url }}"
+                        alt="Logotipo de Licorería Homero"
+                        class="receipt-logo"
+                    >
+                {% else %}
+                    <div class="receipt-logo-fallback">H</div>
+                {% endif %}
 
                 <div>
                     <h2>LICORERÍA HOMERO</h2>
@@ -442,9 +459,38 @@
         </div>
 
 
-        <!-- INFORMACIÓN GENERAL -->
+        <!-- INFORMACIÓN GENERAL Y CLIENTE -->
 
         <div class="receipt-information">
+
+            <div class="receipt-info-item">
+                <small>CLIENTE</small>
+                <strong>
+                    {% if venta.cliente %}
+                        {{ venta.cliente.nombre }}
+                    {% else %}
+                        Venta sin cliente
+                    {% endif %}
+                </strong>
+            </div>
+
+            {% if venta.cliente %}
+
+                <div class="receipt-info-item">
+                    <small>TELÉFONO</small>
+                    <strong>
+                        {{ venta.cliente.telefono|default:"No registrado" }}
+                    </strong>
+                </div>
+
+                <div class="receipt-info-item">
+                    <small>CI / NIT</small>
+                    <strong>
+                        {{ venta.cliente.ci_nit|default:"No registrado" }}
+                    </strong>
+                </div>
+
+            {% endif %}
 
             <div class="receipt-info-item">
                 <small>RESPONSABLE</small>
@@ -512,6 +558,14 @@
                             </strong>
                         </td>
 
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5">
+                            No hay productos registrados en esta venta.
+                        </td>
                     </tr>
 
                     {% endfor %}

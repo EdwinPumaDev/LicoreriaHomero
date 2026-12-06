@@ -6,6 +6,7 @@ from django.core.validators import MinValueValidator
 
 
 class Venta(models.Model):
+
     class Estado(models.TextChoices):
         BORRADOR = "BORRADOR", "Borrador"
         CONFIRMADA = "CONFIRMADA", "Confirmada"
@@ -24,27 +25,41 @@ class Venta(models.Model):
         related_name="ventas_registradas",
         verbose_name="Usuario responsable",
     )
+
+    cliente = models.ForeignKey(
+        "clientes.Cliente",
+        on_delete=models.PROTECT,
+        related_name="ventas",
+        null=True,
+        blank=True,
+        verbose_name="Cliente",
+    )
+
     numero = models.CharField(
         max_length=30,
         unique=True,
         verbose_name="Número de venta",
     )
+
     fecha = models.DateTimeField(
         auto_now_add=True,
         verbose_name="Fecha de venta",
     )
+
     metodo_pago = models.CharField(
         max_length=20,
         choices=MetodoPago.choices,
         default=MetodoPago.EFECTIVO,
         verbose_name="Método de pago",
     )
+
     estado = models.CharField(
         max_length=15,
         choices=Estado.choices,
         default=Estado.BORRADOR,
         verbose_name="Estado",
     )
+
     subtotal = models.DecimalField(
         max_digits=12,
         decimal_places=2,
@@ -52,6 +67,7 @@ class Venta(models.Model):
         validators=[MinValueValidator(0)],
         verbose_name="Subtotal",
     )
+
     descuento = models.DecimalField(
         max_digits=12,
         decimal_places=2,
@@ -59,6 +75,7 @@ class Venta(models.Model):
         validators=[MinValueValidator(0)],
         verbose_name="Descuento",
     )
+
     total = models.DecimalField(
         max_digits=12,
         decimal_places=2,
@@ -66,10 +83,12 @@ class Venta(models.Model):
         validators=[MinValueValidator(0)],
         verbose_name="Total",
     )
+
     observaciones = models.TextField(
         blank=True,
         verbose_name="Observaciones",
     )
+
     creado_en = models.DateTimeField(auto_now_add=True)
     actualizado_en = models.DateTimeField(auto_now=True)
 
@@ -78,6 +97,7 @@ class Venta(models.Model):
         ordering = ["-fecha"]
         verbose_name = "Venta"
         verbose_name_plural = "Ventas"
+
         constraints = [
             models.CheckConstraint(
                 condition=Q(subtotal__gte=0),
@@ -98,28 +118,33 @@ class Venta(models.Model):
 
 
 class DetalleVenta(models.Model):
+
     venta = models.ForeignKey(
         Venta,
         on_delete=models.PROTECT,
         related_name="detalles",
         verbose_name="Venta",
     )
+
     producto = models.ForeignKey(
         "productos.Producto",
         on_delete=models.PROTECT,
         related_name="detalles_venta",
         verbose_name="Producto",
     )
+
     cantidad = models.PositiveIntegerField(
         validators=[MinValueValidator(1)],
         verbose_name="Cantidad",
     )
+
     precio_unitario = models.DecimalField(
         max_digits=12,
         decimal_places=2,
         validators=[MinValueValidator(0)],
         verbose_name="Precio unitario",
     )
+
     costo_unitario = models.DecimalField(
         max_digits=12,
         decimal_places=2,
@@ -127,6 +152,7 @@ class DetalleVenta(models.Model):
         default=0,
         verbose_name="Costo unitario al vender",
     )
+
     descuento = models.DecimalField(
         max_digits=12,
         decimal_places=2,
@@ -134,6 +160,7 @@ class DetalleVenta(models.Model):
         validators=[MinValueValidator(0)],
         verbose_name="Descuento",
     )
+
     subtotal = models.DecimalField(
         max_digits=12,
         decimal_places=2,
@@ -146,6 +173,7 @@ class DetalleVenta(models.Model):
         db_table = "detalles_venta"
         verbose_name = "Detalle de venta"
         verbose_name_plural = "Detalles de venta"
+
         constraints = [
             models.CheckConstraint(
                 condition=Q(precio_unitario__gte=0),

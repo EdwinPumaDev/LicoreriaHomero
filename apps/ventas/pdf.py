@@ -12,6 +12,7 @@ from reportlab.lib.enums import TA_CENTER, TA_RIGHT
 from reportlab.lib.pagesizes import A5
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import mm
+from reportlab.lib.utils import ImageReader
 from reportlab.platypus import (
     SimpleDocTemplate,
     Paragraph,
@@ -19,9 +20,11 @@ from reportlab.platypus import (
     Table,
     TableStyle,
     HRFlowable,
+    Image,
 )
 
 from apps.ventas.models import Venta
+from apps.configuracion.models import ConfiguracionSistema
 from apps.usuarios.permisos import (
     todos_los_cargos,
     es_vendedor,
@@ -44,7 +47,8 @@ def generar_comprobante_pdf(request, pk):
 
     # Obtener las ventas disponibles para el usuario.
     ventas = Venta.objects.select_related(
-        "usuario"
+        "usuario",
+        "cliente",
     ).prefetch_related(
         "detalles__producto"
     )
@@ -66,6 +70,11 @@ def generar_comprobante_pdf(request, pk):
     if not detalles:
         from django.http import Http404
         raise Http404("La venta no contiene productos.")
+
+    # Obtener la configuración general del sistema.
+    configuracion_sistema = ConfiguracionSistema.objects.filter(
+        pk=1
+    ).first()
 
     buffer = BytesIO()
 
@@ -166,31 +175,69 @@ def generar_comprobante_pdf(request, pk):
     elementos = []
 
     # ======================================================
-    # ENCABEZADO
+    # ENCABEZADO Y LOGOTIPO
     # ======================================================
 
-    marca = Table(
-        [[Paragraph(
-            "<font color='white'><b>H</b></font>",
-            ParagraphStyle(
-                "Marca",
-                fontName="Helvetica-Bold",
-                fontSize=19,
-                alignment=TA_CENTER,
-            ),
-        )]],
-        colWidths=[13 * mm],
-        rowHeights=[13 * mm],
-    )
+    marca = None
 
-    marca.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), BORGOÑA),
-        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-    ]))
+    # Intentar cargar el logotipo configurado.
+    if configuracion_sistema and configuracion_sistema.logo:
+
+        try:
+            archivo_logo = configuracion_sistema.logo
+            archivo_logo.open("rb")
+            contenido_logo = archivo_logo.read()
+            archivo_logo.close()
+
+            imagen_reader = ImageReader(BytesIO(contenido_logo))
+            ancho_original, alto_original = imagen_reader.getSize()
+
+            if ancho_original > 0 and alto_original > 0:
+
+                ancho_maximo = 16 * mm
+                alto_maximo = 16 * mm
+
+                escala = min(
+                    ancho_maximo / ancho_original,
+                    alto_maximo / alto_original,
+                )
+
+                marca = Image(
+                    BytesIO(contenido_logo),
+                    width=ancho_original * escala,
+                    height=alto_original * escala,
+                )
+
+        except Exception:
+            marca = None
+
+    # Si no existe logo o no se puede cargar,
+    # utilizar la marca anterior con la letra H.
+    if marca is None:
+
+        marca = Table(
+            [[Paragraph(
+                "<font color='white'><b>H</b></font>",
+                ParagraphStyle(
+                    "Marca",
+                    fontName="Helvetica-Bold",
+                    fontSize=19,
+                    alignment=TA_CENTER,
+                ),
+            )]],
+            colWidths=[13 * mm],
+            rowHeights=[13 * mm],
+        )
+
+        marca.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), BORGOÑA),
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ]))
 
     empresa = [
         marca,
+        Spacer(1, 2 * mm),
         Paragraph("LICORERÍA HOMERO", estilos["Empresa"]),
         Paragraph("Sistema de gestión comercial", estilos["Subtitulo"]),
     ]
@@ -199,7 +246,7 @@ def generar_comprobante_pdf(request, pk):
         Paragraph("COMPROBANTE<br/>DE VENTA", estilos["TituloPDF"]),
         Spacer(1, 3 * mm),
         Paragraph(
-            f"<b>N.º:</b> {escape(venta.numero)}",
+            f"<b>N.º:</b> {escape(str(venta.numero))}",
             estilos["NormalPDF"],
         ),
         Paragraph(
@@ -232,10 +279,47 @@ def generar_comprobante_pdf(request, pk):
     ))
 
     # ======================================================
-    # INFORMACIÓN DE LA VENTA
+    # INFORMACIÓN DE LA VENTA Y DEL CLIENTE
     # ======================================================
 
+    nombre_cliente = (
+        venta.cliente.nombre
+        if venta.cliente
+        else "Venta sin cliente"
+    )
+
+    telefono_cliente = (
+        venta.cliente.telefono
+        if venta.cliente and venta.cliente.telefono
+        else "No registrado"
+    )
+
+    ci_nit_cliente = (
+        venta.cliente.ci_nit
+        if venta.cliente and venta.cliente.ci_nit
+        else "No registrado"
+    )
+
     informacion = [
+        [
+            Paragraph("<b>CLIENTE</b>", estilos["NormalPDF"]),
+            Paragraph("<b>TELÉFONO</b>", estilos["NormalPDF"]),
+            Paragraph("<b>CI / NIT</b>", estilos["NormalPDF"]),
+        ],
+        [
+            Paragraph(
+                escape(str(nombre_cliente)),
+                estilos["NegritaPDF"],
+            ),
+            Paragraph(
+                escape(str(telefono_cliente)),
+                estilos["NegritaPDF"],
+            ),
+            Paragraph(
+                escape(str(ci_nit_cliente)),
+                estilos["NegritaPDF"],
+            ),
+        ],
         [
             Paragraph("<b>RESPONSABLE</b>", estilos["NormalPDF"]),
             Paragraph("<b>MÉTODO DE PAGO</b>", estilos["NormalPDF"]),
@@ -265,6 +349,7 @@ def generar_comprobante_pdf(request, pk):
     tabla_info.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), GRIS_CLARO),
         ("BOX", (0, 0), (-1, -1), 0.5, GRIS_LINEA),
+        ("INNERGRID", (0, 0), (-1, -1), 0.3, GRIS_LINEA),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ("LEFTPADDING", (0, 0), (-1, -1), 6),
         ("RIGHTPADDING", (0, 0), (-1, -1), 6),
@@ -295,6 +380,7 @@ def generar_comprobante_pdf(request, pk):
     ]]
 
     for detalle in detalles:
+
         datos.append([
             Paragraph(
                 escape(detalle.producto.nombre),
@@ -401,6 +487,7 @@ def generar_comprobante_pdf(request, pk):
     # ======================================================
 
     if venta.observaciones:
+
         elementos.append(Spacer(1, 5 * mm))
 
         elementos.append(Paragraph(
@@ -451,6 +538,7 @@ def generar_comprobante_pdf(request, pk):
         ),
     ))
 
+    # Generar el PDF.
     documento.build(elementos)
 
     response.write(buffer.getvalue())

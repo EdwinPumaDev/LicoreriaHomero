@@ -5,78 +5,214 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar sesión | Licorería Homero</title>
-    <link rel="stylesheet" href="{% static 'css/login.css' %}">
-</head>
-<body>
-    <main class="login-page">
-        <section class="login-brand">
-            <div class="brand-icon">H</div>
-            <p class="eyebrow">SISTEMA DE GESTIÓN</p>
-            <h1>Licorería<br>Homero</h1>
-            <p class="brand-description">
-                Controla tus productos, administra tus ventas
-                y organiza tu negocio desde un solo lugar.
-            </p>
-            <div class="brand-footer">Gestión simple. Control total.</div>
-        </section>
+    <meta name="theme-color" content="#300d19">
+    <title>Acceso | Licorería Homero</title>
 
-        <section class="login-panel">
-            <div class="login-form-wrapper">
-                <div class="mobile-brand">H · LICORERÍA HOMERO</div>
+    <link rel="stylesheet" href="{% static 'css/login.css' %}?v=20">
+</head>
+
+<body>
+
+<main class="login-page">
+
+    <!-- FONDO Y PANEL DE MARCA -->
+    <section class="login-brand">
+
+        <div class="background-circle circle-one"></div>
+        <div class="background-circle circle-two"></div>
+        <div class="background-glow glow-one"></div>
+        <div class="background-glow glow-two"></div>
+
+        <div class="brand-content">
+
+            <div class="brand-logo">
+                <span>H</span>
+            </div>
+
+            <p class="brand-eyebrow">
+                <span></span>
+                SISTEMA DE GESTIÓN
+            </p>
+
+            <h1>
+                Licorería
+                <strong>Homero.</strong>
+            </h1>
+
+            <p class="brand-description">
+                Administra tu negocio con inteligencia.
+                Controla tus productos, ventas e inventario
+                desde un solo lugar.
+            </p>
+
+            <div class="brand-line"></div>
+
+            <p class="brand-slogan">
+                <span class="status-dot"></span>
+                Gestión simple. Control total.
+            </p>
+
+        </div>
+
+        <div class="brand-footer">
+            LICORERÍA HOMERO <span>•</span> SISTEMA WEB
+        </div>
+
+    </section>
+
+
+    <!-- PANEL DE INICIO DE SESIÓN -->
+    <section class="login-panel">
+
+        <div class="login-card">
+
+            <div class="mobile-brand">
+                <div class="mobile-logo">H</div>
+                <span>LICORERÍA HOMERO</span>
+            </div>
+
+            <div class="form-heading">
+
+                <div class="welcome-icon">
+                    <span>✦</span>
+                </div>
+
                 <p class="form-eyebrow">BIENVENIDO DE NUEVO</p>
+
                 <h2>Iniciar sesión</h2>
+
                 <p class="form-description">
                     Introduce tus credenciales para continuar.
                 </p>
 
-                {% if form.errors %}
-                    <div class="error-message">
-                        Usuario o contraseña incorrectos. Inténtalo de nuevo.
-                    </div>
-                {% endif %}
+            </div>
 
-                {% if next and user.is_authenticated %}
-                    <div class="error-message">
-                        Tu cuenta no tiene permiso para acceder a esa página.
-                    </div>
-                {% endif %}
 
-                <form method="post">
-                    {% csrf_token %}
+            {% if form.errors %}
+                <div class="error-message">
+                    <span class="error-symbol">!</span>
+                    <span>Usuario o contraseña incorrectos. Inténtalo de nuevo.</span>
+                </div>
+            {% endif %}
 
-                    <input type="hidden" name="next" value="{{ next|default:'/dashboard/' }}">
+            {% if next and user.is_authenticated %}
+                <div class="error-message">
+                    <span class="error-symbol">!</span>
+                    <span>Tu cuenta no tiene permiso para acceder a esa página.</span>
+                </div>
+            {% endif %}
+
+
+            <form method="post" class="login-form">
+
+                {% csrf_token %}
+
+                <input type="hidden" name="next"
+                       value="{{ next|default:'/dashboard/' }}">
+
+                <!-- USUARIO -->
+                <div class="form-group">
 
                     <label for="id_username">Usuario</label>
-                    <input
-                        type="text"
-                        name="username"
-                        id="id_username"
-                        placeholder="Escribe tu usuario"
-                        autocomplete="username"
-                        required
-                        autofocus
-                    >
+
+                    <div class="field-box">
+                        <span class="field-symbol">♙</span>
+
+                        <input
+                            type="text"
+                            name="username"
+                            id="id_username"
+                            placeholder="Escribe tu usuario"
+                            autocomplete="username"
+                            required
+                            autofocus
+                        >
+                    </div>
+
+                </div>
+
+
+                <!-- CONTRASEÑA -->
+                <div class="form-group">
 
                     <label for="id_password">Contraseña</label>
-                    <input
-                        type="password"
-                        name="password"
-                        id="id_password"
-                        placeholder="Escribe tu contraseña"
-                        autocomplete="current-password"
-                        required
-                    >
 
-                    <button type="submit">Ingresar al sistema <span>→</span></button>
-                </form>
+                    <div class="field-box">
+                        <span class="field-symbol">♙</span>
 
-                <p class="security-note">
-                    Acceso exclusivo para personal autorizado.
-                </p>
-                <p class="copyright">© 2026 Licorería Homero</p>
+                        <input
+                            type="password"
+                            name="password"
+                            id="id_password"
+                            placeholder="Escribe tu contraseña"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            id="togglePassword"
+                            aria-label="Mostrar contraseña"
+                            aria-pressed="false"
+                        >
+                            ◉
+                        </button>
+                    </div>
+
+                </div>
+
+
+                <!-- BOTÓN -->
+                <button type="submit" class="login-button">
+                    <span>Ingresar al sistema</span>
+                    <span class="button-arrow">→</span>
+                    <span class="button-shine"></span>
+                </button>
+
+            </form>
+
+
+            <div class="security-note">
+                <span class="security-symbol">◆</span>
+                Acceso exclusivo para personal autorizado.
             </div>
-        </section>
-    </main>
+
+            <div class="copyright">
+                © 2026 Licorería Homero. Todos los derechos reservados.
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<script>
+    const togglePassword = document.getElementById("togglePassword");
+    const passwordInput = document.getElementById("id_password");
+
+    togglePassword.addEventListener("click", function () {
+
+        const isPassword = passwordInput.type === "password";
+
+        passwordInput.type = isPassword ? "text" : "password";
+
+        togglePassword.textContent = isPassword ? "◎" : "◉";
+
+        togglePassword.setAttribute(
+            "aria-label",
+            isPassword ? "Ocultar contraseña" : "Mostrar contraseña"
+        );
+
+        togglePassword.setAttribute(
+            "aria-pressed",
+            String(isPassword)
+        );
+
+    });
+</script>
+
 </body>
 </html>

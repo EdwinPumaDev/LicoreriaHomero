@@ -1,237 +1,630 @@
+
 {% extends "base.html" %}
 {% load static %}
 
 {% block title %}Reportes | Licorería Homero{% endblock %}
 
 {% block breadcrumb %}
-    LICORERÍA HOMERO / <strong>REPORTES</strong>
+LICORERÍA HOMERO / <strong>REPORTES</strong>
 {% endblock %}
 
-{% block page_title %}
-    Centro de reportes
-{% endblock %}
+{% block page_title %}Centro de reportes{% endblock %}
 
 {% block extra_css %}
 <style>
+    /* =====================================================
+       VARIABLES CONECTADAS A PERSONALIZACIÓN
+    ===================================================== */
+
+    :root {
+        --rh-primary: var(--color-principal, #701E32);
+        --rh-secondary: var(--color-secundario, #D4AF37);
+        --rh-background: var(--color-fondo-personalizado, #F5F5F5);
+        --rh-text: var(--color-texto-personalizado, #333333);
+        --rh-muted: var(--color-texto-secundario, #85818A);
+        --rh-card: var(--fondo-tarjeta, #FFFFFF);
+        --rh-input: var(--fondo-input, #FFFFFF);
+        --rh-border: var(--color-borde, #EAE5E9);
+        --rh-table-head: var(--color-tabla-cabecera, #FCFBFC);
+        --rh-hover: var(--color-hover, #F8F2F4);
+        --rh-success: #218653;
+        --rh-danger: #C04444;
+        --rh-radius: 13px;
+        --rh-font: var(--tipografia-personalizada, inherit);
+    }
+
+    html[data-theme="claro"] {
+        --rh-card: var(--color-tarjeta-personalizado,
+                        var(--fondo-tarjeta, #FFFFFF));
+    }
+
+    html[data-theme="oscuro"] {
+        --rh-card: var(--fondo-tarjeta, #222226);
+    }
+
+    /* =====================================================
+       CONTENEDOR
+    ===================================================== */
+
     .reports-container {
         display: flex;
         flex-direction: column;
-        gap: 24px;
+        gap: 20px;
+        min-width: 0;
+        color: var(--rh-text);
+        font-family: var(--rh-font);
+    }
+
+    .reports-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
     }
 
     .reports-intro {
-        color: #777;
-        font-size: 14px;
-        margin-top: -15px;
+        max-width: 720px;
+        margin: 0;
+        color: var(--rh-muted);
+        font-size: 13px;
+        line-height: 1.7;
     }
+
+    .reports-period {
+        display: inline-flex;
+        align-items: center;
+        padding: 9px 13px;
+        border-radius: 30px;
+        color: var(--rh-primary);
+        background: color-mix(in srgb, var(--rh-primary) 9%, var(--rh-card));
+        border: 1px solid color-mix(in srgb, var(--rh-primary) 22%, transparent);
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    /* =====================================================
+       BOTONES DE EXPORTACIÓN
+    ===================================================== */
 
     .report-actions {
         display: flex;
         justify-content: flex-end;
-        gap: 10px;
         flex-wrap: wrap;
+        gap: 10px;
     }
 
-    .btn-pdf,
-    .btn-excel {
+    .report-export {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
-        padding: 11px 18px;
-        color: #fff;
-        border-radius: 8px;
+        padding: 11px 16px;
+        border: 1px solid transparent;
+        border-radius: 9px;
+        color: #FFFFFF;
         text-decoration: none;
-        font-size: 13px;
-        font-weight: 700;
-        transition: background .2s, transform .2s;
+        font-size: 12px;
+        font-weight: 800;
+        transition: .2s ease;
     }
 
-    .btn-pdf {
-        background: #701E32;
-    }
-
-    .btn-pdf:hover {
-        background: #541526;
+    .report-export:hover {
+        color: #FFFFFF;
         transform: translateY(-2px);
+        filter: brightness(1.08);
     }
 
-    .btn-excel {
+    .report-export-pdf {
+        background: var(--rh-primary);
+    }
+
+    .report-export-excel {
         background: #217346;
     }
 
-    .btn-excel:hover {
-        background: #185C37;
-        transform: translateY(-2px);
-    }
+    /* =====================================================
+       FILTROS
+    ===================================================== */
 
     .report-filter {
         display: flex;
-        align-items: end;
+        align-items: flex-end;
         flex-wrap: wrap;
-        gap: 14px;
-        padding: 20px;
-        background: #fff;
-        border: 1px solid #eee;
-        border-radius: 12px;
+        gap: 13px;
+        padding: 19px;
+        border: 1px solid var(--rh-border);
+        border-radius: var(--rh-radius);
+        background: var(--rh-card);
+        box-shadow: 0 3px 12px rgba(0,0,0,.025);
+    }
+
+    .filter-title {
+        flex: 1 1 100%;
+        margin: 0;
+        color: var(--rh-text);
+        font-size: 14px;
+        font-weight: 800;
     }
 
     .filter-field {
         display: flex;
         flex-direction: column;
         gap: 7px;
+        min-width: 165px;
     }
 
     .filter-field label {
-        font-size: 12px;
-        font-weight: 700;
-        color: #555;
+        color: var(--rh-muted);
+        font-size: 11px;
+        font-weight: 800;
     }
 
     .filter-field input {
-        padding: 10px 12px;
-        border: 1px solid #ddd;
-        border-radius: 7px;
-        font-size: 13px;
+        width: 100%;
+        min-height: 41px;
+        padding: 9px 11px;
+        border: 1px solid var(--rh-border);
+        border-radius: 8px;
+        outline: none;
+        background: var(--rh-input);
+        color: var(--rh-text);
+        font-family: inherit;
+        font-size: 12px;
+    }
+
+    .filter-field input:focus {
+        border-color: var(--rh-primary);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--rh-primary) 13%, transparent);
+    }
+
+    .filter-button,
+    .quick-filter {
+        min-height: 41px;
+        padding: 9px 14px;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: .2s ease;
     }
 
     .filter-button {
-        background: #701E32;
-        color: white;
-        border: none;
-        border-radius: 7px;
-        padding: 11px 20px;
-        font-weight: 600;
-        cursor: pointer;
+        border: 1px solid var(--rh-primary);
+        background: var(--rh-primary);
+        color: #FFFFFF;
     }
 
     .filter-button:hover {
-        background: #541526;
+        filter: brightness(1.1);
     }
+
+    .quick-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-left: auto;
+    }
+
+    .quick-filter {
+        border: 1px solid var(--rh-border);
+        background: var(--rh-card);
+        color: var(--rh-text);
+    }
+
+    .quick-filter:hover,
+    .quick-filter.active {
+        border-color: var(--rh-primary);
+        color: var(--rh-primary);
+        background: color-mix(in srgb, var(--rh-primary) 8%, var(--rh-card));
+    }
+
+    /* =====================================================
+       TARJETAS DE INDICADORES
+    ===================================================== */
 
     .report-grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 16px;
+        gap: 14px;
     }
 
     .report-card {
-        background: white;
-        border: 1px solid #eee;
-        border-radius: 12px;
-        padding: 20px;
+        position: relative;
+        overflow: hidden;
         min-width: 0;
+        padding: 19px;
+        border: 1px solid var(--rh-border);
+        border-radius: var(--rh-radius);
+        background: var(--rh-card);
+        box-shadow: 0 3px 12px rgba(0,0,0,.025);
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .report-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 7px 18px rgba(0,0,0,.06);
+    }
+
+    .report-card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: var(--card-accent, var(--rh-primary));
+    }
+
+    .report-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 15px;
     }
 
     .report-card-label {
-        color: #777;
+        color: var(--rh-muted);
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .report-card-icon {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        color: var(--card-accent, var(--rh-primary));
+        background: color-mix(in srgb, var(--card-accent, var(--rh-primary)) 11%, var(--rh-card));
         font-size: 13px;
-        margin-bottom: 12px;
+        font-weight: 900;
     }
 
     .report-card-value {
-        color: #242424;
-        font-size: 25px;
-        font-weight: 800;
+        color: var(--rh-text);
+        font-size: clamp(19px, 2vw, 25px);
+        font-weight: 900;
+        letter-spacing: -.6px;
+        line-height: 1.3;
         overflow-wrap: anywhere;
     }
 
     .report-card-note {
-        color: #888;
-        font-size: 12px;
-        margin-top: 9px;
+        margin-top: 8px;
+        color: var(--rh-muted);
+        font-size: 10px;
+        line-height: 1.5;
     }
 
-    .profit-value {
+    .report-card-value.profit {
+        color: var(--rh-success);
+    }
+
+    /* =====================================================
+       COMPARACIÓN DE VENTAS
+    ===================================================== */
+
+    .comparison-section {
+        padding: 20px;
+        border: 1px solid var(--rh-border);
+        border-radius: var(--rh-radius);
+        background: var(--rh-card);
+        box-shadow: 0 3px 12px rgba(0,0,0,.025);
+    }
+
+    .comparison-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .comparison-item {
+        min-width: 0;
+        padding: 15px;
+        border: 1px solid var(--rh-border);
+        border-radius: 10px;
+        background: color-mix(in srgb, var(--rh-primary) 3%, var(--rh-card));
+    }
+
+    .comparison-label {
+        display: block;
+        margin-bottom: 9px;
+        color: var(--rh-muted);
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .comparison-value {
+        display: block;
+        color: var(--rh-text);
+        font-size: clamp(17px, 2vw, 23px);
+        font-weight: 900;
+        overflow-wrap: anywhere;
+    }
+
+    .comparison-detail {
+        display: block;
+        margin-top: 7px;
+        color: var(--rh-muted);
+        font-size: 10px;
+        line-height: 1.5;
+    }
+
+    .comparison-trend {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 7px;
+        padding: 6px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 900;
+    }
+
+    .comparison-trend.up {
         color: #218653;
+        background: rgba(33, 134, 83, .12);
     }
 
-    .profit-value.negative {
-        color: #c0392b;
+    .comparison-trend.down {
+        color: #C04444;
+        background: rgba(192, 68, 68, .12);
     }
+
+    .comparison-trend.same {
+        color: var(--rh-muted);
+        background: color-mix(in srgb, var(--rh-muted) 12%, var(--rh-card));
+    }
+
+    html[data-theme="oscuro"] .comparison-item {
+        background: color-mix(in srgb, var(--rh-primary) 9%, var(--rh-card));
+    }
+
+    /* =====================================================
+       SECCIONES
+    ===================================================== */
 
     .report-section {
-        background: white;
-        border: 1px solid #eee;
-        border-radius: 12px;
-        padding: 22px;
         min-width: 0;
+        padding: 20px;
+        border: 1px solid var(--rh-border);
+        border-radius: var(--rh-radius);
+        background: var(--rh-card);
+        box-shadow: 0 3px 12px rgba(0,0,0,.025);
     }
 
     .section-heading {
         display: flex;
-        justify-content: space-between;
         align-items: center;
-        gap: 12px;
-        margin-bottom: 20px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 17px;
     }
 
     .section-heading h2 {
-        font-size: 16px;
         margin: 0;
-        color: #292929;
+        color: var(--rh-text);
+        font-size: 14px;
+        font-weight: 900;
     }
 
     .section-heading span {
-        color: #888;
-        font-size: 12px;
+        color: var(--rh-muted);
+        font-size: 10px;
+    }
+
+    .section-tag {
+        padding: 6px 10px;
+        border-radius: 20px;
+        color: var(--rh-primary);
+        background: color-mix(in srgb, var(--rh-primary) 10%, var(--rh-card));
+        font-size: 10px;
+        font-weight: 900;
+    }
+
+    .report-columns {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    /* =====================================================
+       GRÁFICOS
+    ===================================================== */
+
+    .chart-container {
+        position: relative;
+        width: 100%;
+        height: 285px;
+    }
+
+    /* =====================================================
+       TABLAS
+    ===================================================== */
+
+    .report-table-wrap {
+        width: 100%;
+        overflow-x: auto;
     }
 
     .report-table {
         width: 100%;
+        min-width: 470px;
         border-collapse: collapse;
-        font-size: 13px;
+        font-family: inherit;
+        font-size: 11px;
     }
 
     .report-table th {
-        text-align: left;
-        color: #777;
-        font-weight: 600;
-        background: #fafafa;
         padding: 12px;
+        border-bottom: 1px solid var(--rh-border);
+        background: var(--rh-table-head);
+        color: var(--rh-muted);
+        font-size: 10px;
+        font-weight: 900;
+        text-align: left;
+        white-space: nowrap;
     }
 
     .report-table td {
-        padding: 13px 12px;
-        border-bottom: 1px solid #f0f0f0;
-        color: #444;
+        padding: 12px;
+        border-bottom: 1px solid var(--rh-border);
+        color: var(--rh-text);
+        vertical-align: middle;
     }
 
-    .report-table tr:last-child td {
-        border-bottom: none;
+    .report-table tbody tr {
+        transition: background .15s ease;
+    }
+
+    .report-table tbody tr:hover {
+        background: var(--rh-hover);
+    }
+
+    .report-table tbody tr:last-child td {
+        border-bottom: 0;
     }
 
     .text-right {
         text-align: right !important;
     }
 
+    .table-primary {
+        font-weight: 800;
+    }
+
     .empty-state {
-        color: #999;
-        text-align: center;
         padding: 25px !important;
+        color: var(--rh-muted) !important;
+        text-align: center;
     }
 
-    .report-columns {
+    .total-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 15px;
+        padding-top: 14px;
+        border-top: 1px solid var(--rh-border);
+        color: var(--rh-text);
+        font-size: 12px;
+    }
+
+    .total-row strong:last-child {
+        color: var(--rh-primary);
+    }
+
+    .report-note {
+        padding: 13px 15px;
+        border: 1px solid var(--rh-border);
+        border-radius: 9px;
+        color: var(--rh-muted);
+        background: color-mix(in srgb, var(--rh-secondary) 8%, var(--rh-card));
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    /* =====================================================
+       TEMA OSCURO
+    ===================================================== */
+
+    html[data-theme="oscuro"] .report-card,
+    html[data-theme="oscuro"] .report-section,
+    html[data-theme="oscuro"] .report-filter {
+        background: var(--rh-card);
+        border-color: var(--rh-border);
+        box-shadow: none;
+    }
+
+    html[data-theme="oscuro"] .report-card-value,
+    html[data-theme="oscuro"] .section-heading h2,
+    html[data-theme="oscuro"] .filter-title,
+    html[data-theme="oscuro"] .report-table td,
+    html[data-theme="oscuro"] .total-row {
+        color: var(--rh-text);
+    }
+
+    html[data-theme="oscuro"] .report-table th {
+        background: var(--rh-table-head);
+        color: var(--rh-muted);
+    }
+
+    html[data-theme="oscuro"] .report-table tbody tr:hover {
+        background: var(--rh-hover);
+    }
+
+    html[data-theme="oscuro"] .filter-field input,
+    html[data-theme="oscuro"] .quick-filter {
+        background: var(--rh-input);
+        color: var(--rh-text);
+        border-color: var(--rh-border);
+    }
+
+
+
+    /* =====================================================
+       CLIENTES E INVENTARIO
+    ===================================================== */
+
+    .report-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 9px;
+        font-weight: 900;
+        white-space: nowrap;
+    }
+
+    .report-badge-best { color: #8A6500; background: rgba(212, 175, 55, .16); }
+    .report-badge-danger { color: #C04444; background: rgba(192, 68, 68, .12); }
+    .report-badge-warning { color: #9A6A00; background: rgba(212, 175, 55, .17); }
+
+    .report-customer-link {
+        color: var(--rh-primary);
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .report-customer-link:hover { text-decoration: underline; }
+
+    .inventory-summary {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 18px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
     }
 
-    .chart-container {
-        position: relative;
-        height: 300px;
-        width: 100%;
+    .inventory-summary .comparison-item {
+        background: color-mix(in srgb, var(--rh-primary) 3%, var(--rh-card));
     }
+
+    @media (max-width: 720px) {
+        .inventory-summary { grid-template-columns: 1fr; }
+    }
+
+    /* =====================================================
+       RESPONSIVE
+    ===================================================== */
 
     @media (max-width: 1100px) {
-        .report-grid {
+        .report-grid,
+        .comparison-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 
-    @media (max-width: 700px) {
+    @media (max-width: 720px) {
         .report-grid,
-        .report-columns {
+        .report-columns,
+        .comparison-grid {
             grid-template-columns: 1fr;
         }
 
@@ -240,40 +633,58 @@
         }
 
         .filter-field,
-        .filter-field input,
         .filter-button {
             width: 100%;
         }
 
-        .report-section {
-            overflow-x: auto;
+        .quick-filters {
+            width: 100%;
+            margin-left: 0;
+        }
+
+        .quick-filter {
+            flex: 1 1 auto;
         }
 
         .report-actions {
             justify-content: stretch;
         }
 
-        .btn-pdf,
-        .btn-excel {
-            width: 100%;
+        .report-export {
+            flex: 1 1 100%;
+        }
+
+        .report-section {
+            padding: 15px;
+        }
+
+        .chart-container {
+            height: 245px;
         }
     }
 </style>
 {% endblock %}
-
-
 {% block content %}
-
 <div class="reports-container">
 
-    <p class="reports-intro">
-        Consulta el rendimiento de tu negocio, las ventas,
-        los ingresos y la utilidad estimada.
-    </p>
+    <!-- INTRODUCCIÓN -->
+    <div class="reports-top">
+        <p class="reports-intro">
+            Analiza el rendimiento de Licorería Homero. Consulta las ventas
+            confirmadas, ingresos de caja, costos, utilidad estimada y el
+            desempeño de productos, categorías, marcas y responsables.
+        </p>
 
-    <!-- FILTRO DE FECHAS -->
+        <span class="reports-period">
+            PERIODO: {{ fecha_inicio }} — {{ fecha_fin }}
+        </span>
+    </div>
 
-    <form method="get" class="report-filter">
+
+    <!-- FILTROS -->
+    <form method="get" class="report-filter" id="formReportes">
+
+        <h2 class="filter-title">Filtrar información</h2>
 
         <div class="filter-field">
             <label for="desde">Fecha inicial</label>
@@ -301,294 +712,656 @@
             Consultar reportes
         </button>
 
+        <div class="quick-filters">
+            <button type="button" class="quick-filter" data-period="today">Hoy</button>
+            <button type="button" class="quick-filter" data-period="week">Últimos 7 días</button>
+            <button type="button" class="quick-filter" data-period="month">Este mes</button>
+            <button type="button" class="quick-filter" data-period="year">Este año</button>
+        </div>
+
     </form>
 
-    <!-- ACCIONES DE EXPORTACIÓN -->
 
+    <!-- EXPORTACIONES -->
     <div class="report-actions">
 
         <a
             href="{% url 'reportes:exportar_pdf' %}?desde={{ fecha_inicio }}&hasta={{ fecha_fin }}"
-            class="btn-pdf"
+            class="report-export report-export-pdf"
             target="_blank"
+            rel="noopener"
         >
-            <span>▤</span>
-            Descargar PDF
+            ▤ Descargar PDF
         </a>
 
         <a
             href="{% url 'reportes:exportar_excel' %}?desde={{ fecha_inicio }}&hasta={{ fecha_fin }}"
-            class="btn-excel"
+            class="report-export report-export-excel"
         >
-            <span>▦</span>
-            Descargar Excel
+            ▦ Descargar Excel
         </a>
 
     </div>
 
-    <!-- INDICADORES PRINCIPALES -->
 
+    <!-- INDICADORES PRINCIPALES -->
     <div class="report-grid">
 
-        <div class="report-card">
-            <div class="report-card-label">Ventas confirmadas</div>
-
-            <div class="report-card-value">
-                {{ cantidad_ventas }}
+        <article class="report-card" style="--card-accent:var(--rh-primary)">
+            <div class="report-card-head">
+                <span class="report-card-label">Ventas confirmadas</span>
+                <span class="report-card-icon">▤</span>
             </div>
-
+            <div class="report-card-value">
+                {{ cantidad_ventas|default:0 }}
+            </div>
             <div class="report-card-note">
-                Cantidad de ventas realizadas
+                Operaciones realizadas en el periodo
             </div>
-        </div>
+        </article>
 
-        <div class="report-card">
-            <div class="report-card-label">Total vendido</div>
-
+        <article class="report-card" style="--card-accent:var(--rh-secondary)">
+            <div class="report-card-head">
+                <span class="report-card-label">Total vendido</span>
+                <span class="report-card-icon">Bs</span>
+            </div>
             <div class="report-card-value">
-                Bs {{ total_ventas|floatformat:2 }}
+                Bs {{ total_ventas|default:0|floatformat:2 }}
             </div>
-
             <div class="report-card-note">
                 Importe de ventas confirmadas
             </div>
-        </div>
+        </article>
 
-        <div class="report-card">
-            <div class="report-card-label">Costos de productos</div>
-
+        <article class="report-card" style="--card-accent:#397DA0">
+            <div class="report-card-head">
+                <span class="report-card-label">Costos de productos</span>
+                <span class="report-card-icon">▦</span>
+            </div>
             <div class="report-card-value">
-                Bs {{ total_costos|floatformat:2 }}
+                Bs {{ total_costos|default:0|floatformat:2 }}
             </div>
-
             <div class="report-card-note">
-                Según el costo registrado en cada venta
+                Costos registrados al momento de vender
             </div>
-        </div>
+        </article>
 
-        <div class="report-card">
-            <div class="report-card-label">Utilidad estimada</div>
-
-            <div class="report-card-value profit-value {% if utilidad < 0 %}negative{% endif %}">
-                Bs {{ utilidad|floatformat:2 }}
+        <article class="report-card" style="--card-accent:var(--rh-success)">
+            <div class="report-card-head">
+                <span class="report-card-label">Utilidad estimada</span>
+                <span class="report-card-icon">↗</span>
             </div>
-
+            <div class="report-card-value profit">
+                Bs {{ utilidad|default:0|floatformat:2 }}
+            </div>
             <div class="report-card-note">
                 Ventas menos costos registrados
             </div>
-        </div>
+        </article>
 
     </div>
 
+
+    <!-- INDICADORES COMPLEMENTARIOS -->
+    <div class="report-grid">
+
+        <article class="report-card" style="--card-accent:#397DA0">
+            <div class="report-card-head">
+                <span class="report-card-label">Ingresos válidos de caja</span>
+                <span class="report-card-icon">＋</span>
+            </div>
+            <div class="report-card-value">
+                Bs {{ total_ingresos|default:0|floatformat:2 }}
+            </div>
+            <div class="report-card-note">
+                Cobros no anulados
+            </div>
+        </article>
+
+        <article class="report-card" style="--card-accent:var(--rh-success)">
+            <div class="report-card-head">
+                <span class="report-card-label">Utilidad por detalle</span>
+                <span class="report-card-icon">⌁</span>
+            </div>
+            <div class="report-card-value profit">
+                Bs {{ utilidad_detallada|default:0|floatformat:2 }}
+            </div>
+            <div class="report-card-note">
+                Considera descuentos registrados en cada detalle
+            </div>
+        </article>
+
+    </div>
+
+
+    <!-- COMPARACIÓN DE VENTAS CON EL PERIODO ANTERIOR -->
+    <section class="comparison-section">
+
+        <div class="section-heading">
+            <h2>Comparación de ventas</h2>
+            <span>
+                Periodo anterior:
+                {{ periodo_anterior_inicio|date:"d/m/Y" }}
+                — {{ periodo_anterior_fin|date:"d/m/Y" }}
+            </span>
+        </div>
+
+        <div class="comparison-grid">
+
+            <article class="comparison-item">
+                <span class="comparison-label">Ventas del periodo actual</span>
+                <strong class="comparison-value">
+                    Bs {{ total_ventas|default:0|floatformat:2 }}
+                </strong>
+                <span class="comparison-detail">
+                    {{ fecha_inicio }} — {{ fecha_fin }}
+                </span>
+            </article>
+
+            <article class="comparison-item">
+                <span class="comparison-label">Ventas del periodo anterior</span>
+                <strong class="comparison-value">
+                    Bs {{ total_ventas_periodo_anterior|default:0|floatformat:2 }}
+                </strong>
+                <span class="comparison-detail">
+                    Periodo de igual duración
+                </span>
+            </article>
+
+            <article class="comparison-item">
+                <span class="comparison-label">Diferencia en ventas</span>
+                <strong class="comparison-value">
+                    {% if variacion_ventas > 0 %}+{% endif %}Bs {{ variacion_ventas|default:0|floatformat:2 }}
+                </strong>
+
+                {% if comparacion_tendencia == "subida" %}
+                    <span class="comparison-trend up">↑ Las ventas aumentaron</span>
+                {% elif comparacion_tendencia == "bajada" %}
+                    <span class="comparison-trend down">↓ Las ventas disminuyeron</span>
+                {% else %}
+                    <span class="comparison-trend same">= Sin variación</span>
+                {% endif %}
+            </article>
+
+            <article class="comparison-item">
+                <span class="comparison-label">Variación porcentual</span>
+
+                {% if porcentaje_variacion is not None %}
+                    <strong class="comparison-value">
+                        {% if porcentaje_variacion > 0 %}+{% endif %}{{ porcentaje_variacion|floatformat:2 }}%
+                    </strong>
+                    <span class="comparison-detail">
+                        Respecto al periodo anterior
+                    </span>
+                {% else %}
+                    <strong class="comparison-value">No disponible</strong>
+                    <span class="comparison-detail">
+                        No hubo ventas en el periodo anterior para calcular el porcentaje
+                    </span>
+                {% endif %}
+            </article>
+
+        </div>
+    </section>
+
+
     <!-- GRÁFICOS -->
+    <div class="report-columns">
 
-    <section class="report-columns">
-
-        <div class="report-section">
-
+        <section class="report-section">
             <div class="section-heading">
                 <h2>Ventas por día</h2>
-                <span>Importes en bolivianos</span>
+                <span>Importes en Bs</span>
             </div>
 
             <div class="chart-container">
                 <canvas id="graficoVentas"></canvas>
             </div>
+        </section>
 
-        </div>
-
-        <div class="report-section">
-
+        <section class="report-section">
             <div class="section-heading">
                 <h2>Ingresos por método de pago</h2>
-                <span>Distribución de cobros</span>
+                <span>Distribución de cobros válidos</span>
             </div>
 
             <div class="chart-container">
                 <canvas id="graficoMetodos"></canvas>
             </div>
-
-        </div>
-
-    </section>
-
-    <!-- TABLAS -->
-
-    <div class="report-columns">
-
-        <!-- PRODUCTOS MÁS VENDIDOS -->
-
-        <section class="report-section">
-
-            <div class="section-heading">
-                <h2>Productos más vendidos</h2>
-                <span>Top 10</span>
-            </div>
-
-            <table class="report-table">
-
-                <thead>
-                    <tr>
-                        <th>Producto</th>
-                        <th class="text-right">Cantidad</th>
-                        <th class="text-right">Total</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    {% for producto in productos_mas_vendidos %}
-
-                    <tr>
-                        <td>
-                            <strong>{{ producto.producto__nombre }}</strong>
-                            <br>
-                            <small>{{ producto.producto__codigo }}</small>
-                        </td>
-
-                        <td class="text-right">
-                            {{ producto.cantidad }}
-                        </td>
-
-                        <td class="text-right">
-                            Bs {{ producto.total|floatformat:2 }}
-                        </td>
-                    </tr>
-
-                    {% empty %}
-
-                    <tr>
-                        <td colspan="3" class="empty-state">
-                            No hay productos vendidos en este periodo.
-                        </td>
-                    </tr>
-
-                    {% endfor %}
-
-                </tbody>
-
-            </table>
-
-        </section>
-
-        <!-- MÉTODOS DE PAGO -->
-
-        <section class="report-section">
-
-            <div class="section-heading">
-                <h2>Ingresos por método de pago</h2>
-                <span>Distribución de cobros</span>
-            </div>
-
-            <table class="report-table">
-
-                <thead>
-                    <tr>
-                        <th>Método de pago</th>
-                        <th class="text-right">Operaciones</th>
-                        <th class="text-right">Total</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    {% for metodo in metodos_pago %}
-
-                    <tr>
-                        <td>{{ metodo.metodo_pago }}</td>
-
-                        <td class="text-right">
-                            {{ metodo.cantidad }}
-                        </td>
-
-                        <td class="text-right">
-                            Bs {{ metodo.total|floatformat:2 }}
-                        </td>
-                    </tr>
-
-                    {% empty %}
-
-                    <tr>
-                        <td colspan="3" class="empty-state">
-                            No existen ingresos registrados en este periodo.
-                        </td>
-                    </tr>
-
-                    {% endfor %}
-
-                </tbody>
-
-            </table>
-
-            <div style="margin-top:20px; padding-top:15px; border-top:1px solid #eee;">
-
-                <span style="color:#777; font-size:13px;">
-                    Total de ingresos válidos
-                </span>
-
-                <strong style="float:right;">
-                    Bs {{ total_ingresos|floatformat:2 }}
-                </strong>
-
-            </div>
-
         </section>
 
     </div>
 
-    <!-- RESUMEN DE VENTAS POR DÍA -->
 
+    <!-- GRÁFICO DE CATEGORÍAS -->
+    <section class="report-section">
+
+        <div class="section-heading">
+            <h2>Ventas por categoría</h2>
+            <span>Comparación de ingresos</span>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="graficoCategorias"></canvas>
+        </div>
+
+    </section>
+
+
+    <!-- PRODUCTOS MÁS VENDIDOS -->
+    <section class="report-section">
+
+        <div class="section-heading">
+            <h2>Productos más vendidos</h2>
+            <span class="section-tag">TOP 10</span>
+        </div>
+
+        <div class="report-table-wrap">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Producto</th>
+                        <th class="text-right">Cantidad</th>
+                        <th class="text-right">Total vendido</th>
+                        <th class="text-right">Costo</th>
+                        <th class="text-right">Utilidad</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for producto in productos_mas_vendidos %}
+                    <tr>
+                        <td>{{ producto.producto__codigo }}</td>
+                        <td class="table-primary">{{ producto.producto__nombre }}</td>
+                        <td class="text-right">{{ producto.cantidad }}</td>
+                        <td class="text-right">Bs {{ producto.total|floatformat:2 }}</td>
+                        <td class="text-right">Bs {{ producto.costo|floatformat:2 }}</td>
+                        <td class="text-right">Bs {{ producto.utilidad|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            No hay productos vendidos en este periodo.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+
+    <!-- CATEGORÍAS Y MARCAS -->
+    <div class="report-columns">
+
+        <section class="report-section">
+            <div class="section-heading">
+                <h2>Rendimiento por categoría</h2>
+            </div>
+
+            <div class="report-table-wrap">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Categoría</th>
+                            <th class="text-right">Cantidad</th>
+                            <th class="text-right">Total</th>
+                            <th class="text-right">Utilidad</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for categoria in ventas_por_categoria %}
+                        <tr>
+                            <td class="table-primary">{{ categoria.categoria_nombre }}</td>
+                            <td class="text-right">{{ categoria.cantidad }}</td>
+                            <td class="text-right">Bs {{ categoria.total|floatformat:2 }}</td>
+                            <td class="text-right">Bs {{ categoria.utilidad|floatformat:2 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="empty-state">
+                                No hay datos por categoría.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+
+        <section class="report-section">
+            <div class="section-heading">
+                <h2>Rendimiento por marca</h2>
+            </div>
+
+            <div class="report-table-wrap">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Marca</th>
+                            <th class="text-right">Cantidad</th>
+                            <th class="text-right">Total vendido</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for marca in ventas_por_marca %}
+                        <tr>
+                            <td class="table-primary">{{ marca.marca_nombre }}</td>
+                            <td class="text-right">{{ marca.cantidad }}</td>
+                            <td class="text-right">Bs {{ marca.total|floatformat:2 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="empty-state">
+                                No hay datos por marca.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+        <!-- MÉTODOS DE PAGO -->
+    <section class="report-section">
+
+        <div class="section-heading">
+            <h2>Ingresos por método de pago</h2>
+            <span>Operaciones de caja válidas</span>
+        </div>
+
+        <div class="report-table-wrap">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Método de pago</th>
+                        <th class="text-right">Operaciones</th>
+                        <th class="text-right">Total recibido</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for metodo in metodos_pago %}
+                    <tr>
+                        <td class="table-primary">{{ metodo.metodo_pago_nombre }}</td>
+                        <td class="text-right">{{ metodo.cantidad }}</td>
+                        <td class="text-right">Bs {{ metodo.total|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="empty-state">
+                            No existen ingresos registrados.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="total-row">
+            <strong>Total de ingresos válidos</strong>
+            <strong>Bs {{ total_ingresos|default:0|floatformat:2 }}</strong>
+        </div>
+
+    </section>
+
+
+    <!-- USUARIOS -->
+    <div class="report-columns">
+
+        <section class="report-section">
+            <div class="section-heading">
+                <h2>Ventas por usuario responsable</h2>
+                <span>Personal que registró las ventas</span>
+            </div>
+
+            <div class="report-table-wrap">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th class="text-right">Ventas</th>
+                            <th class="text-right">Total vendido</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for usuario in ventas_por_usuario %}
+                        <tr>
+                            <td class="table-primary">{{ usuario.usuario_nombre }}</td>
+                            <td class="text-right">{{ usuario.cantidad }}</td>
+                            <td class="text-right">Bs {{ usuario.total|floatformat:2 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="empty-state">
+                                No hay ventas registradas.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+
+        <section class="report-section">
+            <div class="section-heading">
+                <h2>Ingresos por usuario de caja</h2>
+                <span>Personal que registró los cobros</span>
+            </div>
+
+            <div class="report-table-wrap">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th class="text-right">Operaciones</th>
+                            <th class="text-right">Total recibido</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for usuario in ingresos_por_usuario %}
+                        <tr>
+                            <td class="table-primary">{{ usuario.usuario_nombre }}</td>
+                            <td class="text-right">{{ usuario.operaciones }}</td>
+                            <td class="text-right">Bs {{ usuario.total|floatformat:2 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="empty-state">
+                                No hay ingresos registrados.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+
+
+    <!-- VENTAS POR DÍA -->
     <section class="report-section">
 
         <div class="section-heading">
             <h2>Resumen de ventas por día</h2>
-            <span>Periodo consultado</span>
+            <span>Detalle del periodo consultado</span>
         </div>
 
-        <table class="report-table">
+        <div class="report-table-wrap">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th class="text-right">Ventas realizadas</th>
+                        <th class="text-right">Total vendido</th>
+                    </tr>
+                </thead>
 
-            <thead>
-                <tr>
-                    <th>Fecha</th>
-                    <th class="text-right">Ventas realizadas</th>
-                    <th class="text-right">Total vendido</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                {% for dia in ventas_por_dia %}
-
-                <tr>
-                    <td>{{ dia.fecha__date|date:"d/m/Y" }}</td>
-
-                    <td class="text-right">
-                        {{ dia.cantidad }}
-                    </td>
-
-                    <td class="text-right">
-                        Bs {{ dia.total|floatformat:2 }}
-                    </td>
-                </tr>
-
-                {% empty %}
-
-                <tr>
-                    <td colspan="3" class="empty-state">
-                        No hay ventas confirmadas en el periodo seleccionado.
-                    </td>
-                </tr>
-
-                {% endfor %}
-
-            </tbody>
-
-        </table>
+                <tbody>
+                    {% for dia in ventas_por_dia %}
+                    <tr>
+                        <td class="table-primary">{{ dia.fecha__date|date:"d/m/Y" }}</td>
+                        <td class="text-right">{{ dia.cantidad }}</td>
+                        <td class="text-right">Bs {{ dia.total|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="empty-state">
+                            No hay ventas confirmadas en el periodo.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
 
     </section>
 
-</div>
 
+
+
+    <!-- CLIENTES CON MAYOR VOLUMEN DE COMPRAS -->
+    <section class="report-section">
+        <div class="section-heading">
+            <h2>Clientes con mayor volumen de compras</h2>
+            <span class="section-tag">TOP 10 DEL PERIODO</span>
+        </div>
+
+        <div class="report-table-wrap">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Posición</th>
+                        <th>Cliente</th>
+                        <th>Teléfono</th>
+                        <th class="text-right">Compras</th>
+                        <th class="text-right">Total comprado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cliente in clientes_top %}
+                    <tr>
+                        <td>
+                            {% if forloop.first %}
+                                <span class="report-badge report-badge-best">★ 1.er lugar</span>
+                            {% else %}
+                                {{ forloop.counter }}
+                            {% endif %}
+                        </td>
+                        <td class="table-primary">
+                            <a class="report-customer-link" href="{% url 'clientes:detalle' cliente.cliente_id %}">
+                                {{ cliente.cliente__nombre }}
+                            </a>
+                        </td>
+                        <td>{{ cliente.cliente__telefono|default:"—" }}</td>
+                        <td class="text-right">{{ cliente.cantidad_compras }}</td>
+                        <td class="text-right">Bs {{ cliente.total_comprado|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            No hay ventas asociadas a clientes en este periodo.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if mejor_cliente %}
+        <div class="total-row">
+            <strong>Cliente con mayor compra del periodo: {{ mejor_cliente.cliente__nombre }}</strong>
+            <strong>Bs {{ mejor_cliente.total_comprado|floatformat:2 }}</strong>
+        </div>
+        {% endif %}
+    </section>
+
+
+    <!-- ALERTAS DE INVENTARIO -->
+    <section class="report-section">
+        <div class="section-heading">
+            <h2>Alertas de inventario</h2>
+            <span class="section-tag">{{ cantidad_productos_reponer|default:0 }} PRODUCTOS POR REVISAR</span>
+        </div>
+
+        <div class="inventory-summary">
+            <article class="comparison-item">
+                <span class="comparison-label">Productos agotados</span>
+                <strong class="comparison-value">{{ cantidad_productos_agotados|default:0 }}</strong>
+                <span class="comparison-detail">Productos activos sin existencias</span>
+            </article>
+            <article class="comparison-item">
+                <span class="comparison-label">Productos con stock bajo</span>
+                <strong class="comparison-value">{{ cantidad_productos_stock_bajo|default:0 }}</strong>
+                <span class="comparison-detail">Productos que alcanzaron su stock mínimo</span>
+            </article>
+        </div>
+
+        <div class="report-table-wrap">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Producto</th>
+                        <th>Categoría</th>
+                        <th class="text-right">Stock actual</th>
+                        <th class="text-right">Stock mínimo</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for producto in productos_agotados %}
+                    <tr>
+                        <td>{{ producto.codigo }}</td>
+                        <td class="table-primary">{{ producto.nombre }}</td>
+                        <td>{{ producto.categoria.nombre|default:"Sin categoría" }}</td>
+                        <td class="text-right">{{ producto.stock }}</td>
+                        <td class="text-right">{{ producto.stock_minimo }}</td>
+                        <td><span class="report-badge report-badge-danger">AGOTADO</span></td>
+                    </tr>
+                    {% endfor %}
+
+                    {% for producto in productos_stock_bajo %}
+                    <tr>
+                        <td>{{ producto.codigo }}</td>
+                        <td class="table-primary">{{ producto.nombre }}</td>
+                        <td>{{ producto.categoria.nombre|default:"Sin categoría" }}</td>
+                        <td class="text-right">{{ producto.stock }}</td>
+                        <td class="text-right">{{ producto.stock_minimo }}</td>
+                        <td><span class="report-badge report-badge-warning">STOCK BAJO</span></td>
+                    </tr>
+                    {% endfor %}
+
+                    {% if not productos_agotados and not productos_stock_bajo %}
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            No hay alertas. Todos los productos activos están por encima del stock mínimo.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+
+    <div class="report-note">
+        <strong>Nota:</strong> La utilidad mostrada es una estimación basada en
+        los costos guardados en los detalles de venta. No representa necesariamente
+        la utilidad neta contable del negocio.
+    </div>
+
+</div>
 {% endblock %}
 
 
@@ -600,34 +1373,165 @@
 {{ grafico_metodos_labels|json_script:"datos-metodos-labels" }}
 {{ grafico_metodos_valores|json_script:"datos-metodos-valores" }}
 
+{{ grafico_categorias_labels|json_script:"datos-categorias-labels" }}
+{{ grafico_categorias_valores|json_script:"datos-categorias-valores" }}
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
-    const etiquetasVentas = JSON.parse(
-        document.getElementById("datos-ventas-labels").textContent
-    );
+    /* =================================================
+       FILTROS RÁPIDOS
+    ================================================= */
 
-    const valoresVentas = JSON.parse(
-        document.getElementById("datos-ventas-valores").textContent
-    );
+    const form = document.getElementById("formReportes");
+    const desdeInput = document.getElementById("desde");
+    const hastaInput = document.getElementById("hasta");
 
-    const etiquetasMetodos = JSON.parse(
-        document.getElementById("datos-metodos-labels").textContent
-    );
+    function fechaLocal(fecha) {
+        const anio = fecha.getFullYear();
+        const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+        const dia = String(fecha.getDate()).padStart(2, "0");
 
-    const valoresMetodos = JSON.parse(
-        document.getElementById("datos-metodos-valores").textContent
-    );
+        return `${anio}-${mes}-${dia}`;
+    }
 
-    // GRÁFICO DE VENTAS POR DÍA
+    document.querySelectorAll(".quick-filter").forEach(button => {
 
-    const elementoVentas = document.getElementById("graficoVentas");
+        button.addEventListener("click", function () {
 
-    if (elementoVentas) {
+            const hoy = new Date();
+            let inicio = new Date(hoy);
 
-        new Chart(elementoVentas, {
+            switch (button.dataset.period) {
+                case "today":
+                    break;
+
+                case "week":
+                    inicio.setDate(hoy.getDate() - 6);
+                    break;
+
+                case "month":
+                    inicio = new Date(
+                        hoy.getFullYear(),
+                        hoy.getMonth(),
+                        1
+                    );
+                    break;
+
+                case "year":
+                    inicio = new Date(
+                        hoy.getFullYear(),
+                        0,
+                        1
+                    );
+                    break;
+            }
+
+            desdeInput.value = fechaLocal(inicio);
+            hastaInput.value = fechaLocal(hoy);
+
+            form.requestSubmit();
+        });
+
+    });
+
+
+    /* =================================================
+       LECTURA DE DATOS
+    ================================================= */
+
+    function leerDatos(id) {
+        const elemento = document.getElementById(id);
+
+        if (!elemento) {
+            return [];
+        }
+
+        try {
+            return JSON.parse(elemento.textContent) || [];
+        } catch (error) {
+            console.error("Error leyendo datos del gráfico:", error);
+            return [];
+        }
+    }
+
+    if (typeof Chart === "undefined") {
+        console.warn("Chart.js no está disponible.");
+        return;
+    }
+
+    const etiquetasVentas = leerDatos("datos-ventas-labels");
+    const valoresVentas = leerDatos("datos-ventas-valores");
+
+    const etiquetasMetodos = leerDatos("datos-metodos-labels");
+    const valoresMetodos = leerDatos("datos-metodos-valores");
+
+    const etiquetasCategorias = leerDatos("datos-categorias-labels");
+    const valoresCategorias = leerDatos("datos-categorias-valores");
+
+
+    /* =================================================
+       COLORES TOMADOS DE PERSONALIZACIÓN
+    ================================================= */
+
+    const estilos = getComputedStyle(document.documentElement);
+
+    const colorPrincipal =
+        estilos.getPropertyValue("--color-principal").trim() || "#701E32";
+
+    const colorSecundario =
+        estilos.getPropertyValue("--color-secundario").trim() || "#D4AF37";
+
+    const colorTexto =
+        estilos.getPropertyValue("--color-texto-personalizado").trim() || "#333333";
+
+    const colorMuted =
+        estilos.getPropertyValue("--color-texto-secundario").trim() || "#85818A";
+
+    const colorBorde =
+        estilos.getPropertyValue("--color-borde").trim() || "#EAE5E9";
+
+    const temaOscuro =
+        document.documentElement.dataset.theme === "oscuro";
+
+    const colorTextoGrafico = temaOscuro ? "#E5E3E8" : colorTexto;
+
+    const paleta = [
+        colorPrincipal,
+        colorSecundario,
+        "#397DA0",
+        "#218653",
+        "#8B79B5",
+        "#C46B45",
+        "#5A8D83"
+    ];
+
+    const moneda = valor => {
+        return "Bs " + Number(valor || 0).toLocaleString("es-BO", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    };
+
+    Chart.defaults.font.family =
+        getComputedStyle(document.body).fontFamily;
+
+    Chart.defaults.color = colorMuted;
+
+    Chart.defaults.borderColor = colorBorde;
+
+
+    /* =================================================
+       GRÁFICO DE VENTAS POR DÍA
+    ================================================= */
+
+    const canvasVentas = document.getElementById("graficoVentas");
+
+    if (canvasVentas) {
+
+        new Chart(canvasVentas, {
 
             type: "line",
 
@@ -635,66 +1539,84 @@ document.addEventListener("DOMContentLoaded", function () {
                 labels: etiquetasVentas,
 
                 datasets: [{
-                    label: "Ventas",
+                    label: "Total vendido",
                     data: valoresVentas,
 
-                    borderColor: "#701E32",
-                    backgroundColor: "rgba(112, 30, 50, 0.12)",
+                    borderColor: colorPrincipal,
+                    backgroundColor: colorPrincipal + "20",
 
                     borderWidth: 3,
                     fill: true,
                     tension: 0.35,
 
-                    pointRadius: 5,
-                    pointHoverRadius: 7,
-                    pointBackgroundColor: "#701E32"
+                    pointRadius: 3,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: colorPrincipal
                 }]
             },
 
             options: {
+
                 responsive: true,
                 maintainAspectRatio: false,
 
+                interaction: {
+                    intersect: false,
+                    mode: "index"
+                },
+
                 plugins: {
+
                     legend: {
                         display: false
                     },
 
                     tooltip: {
                         callbacks: {
-                            label: function(context) {
-                                return "Bs " +
-                                    context.parsed.y.toFixed(2);
-                            }
+                            label: context => moneda(context.parsed.y)
                         }
                     }
                 },
 
                 scales: {
+
                     y: {
                         beginAtZero: true,
 
                         ticks: {
-                            callback: function(value) {
-                                return "Bs " + value;
-                            }
+                            color: colorMuted,
+                            callback: value => "Bs " + Number(value).toLocaleString("es-BO")
+                        },
+
+                        grid: {
+                            color: colorBorde
+                        }
+                    },
+
+                    x: {
+                        ticks: {
+                            color: colorMuted
+                        },
+
+                        grid: {
+                            display: false
                         }
                     }
                 }
-
             }
-
         });
-
     }
 
-    // GRÁFICO DE MÉTODOS DE PAGO
 
-    const elementoMetodos = document.getElementById("graficoMetodos");
+    /* =================================================
+       GRÁFICO DE MÉTODOS DE PAGO
+    ================================================= */
 
-    if (elementoMetodos) {
+    const canvasMetodos = document.getElementById("graficoMetodos");
 
-        new Chart(elementoMetodos, {
+    if (canvasMetodos) {
+
+        new Chart(canvasMetodos, {
 
             type: "doughnut",
 
@@ -703,44 +1625,122 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 datasets: [{
                     data: valoresMetodos,
-
-                    backgroundColor: [
-                        "#701E32",
-                        "#D5A64A",
-                        "#3B82A0",
-                        "#26966B",
-                        "#8B79B5"
-                    ],
-
-                    borderWidth: 2,
-                    borderColor: "#ffffff",
-                    hoverOffset: 8
+                    backgroundColor: paleta,
+                    borderColor: temaOscuro ? "#222226" : "#FFFFFF",
+                    borderWidth: 3,
+                    hoverOffset: 7
                 }]
             },
 
             options: {
+
                 responsive: true,
                 maintainAspectRatio: false,
 
+                cutout: "65%",
+
                 plugins: {
+
                     legend: {
-                        position: "bottom"
+                        position: "bottom",
+
+                        labels: {
+                            usePointStyle: true,
+                            padding: 17,
+                            color: colorTextoGrafico
+                        }
                     },
 
                     tooltip: {
                         callbacks: {
-                            label: function(context) {
-                                return context.label + ": Bs " +
-                                    context.parsed.toFixed(2);
+                            label: context => {
+                                return context.label + ": " + moneda(context.parsed);
                             }
                         }
                     }
                 }
-
             }
-
         });
+    }
 
+
+    /* =================================================
+       GRÁFICO DE CATEGORÍAS
+    ================================================= */
+
+    const canvasCategorias = document.getElementById("graficoCategorias");
+
+    if (canvasCategorias) {
+
+        const horizontal = etiquetasCategorias.length > 7;
+
+        new Chart(canvasCategorias, {
+
+            type: "bar",
+
+            data: {
+                labels: etiquetasCategorias,
+
+                datasets: [{
+                    label: "Total vendido",
+                    data: valoresCategorias,
+
+                    backgroundColor: colorPrincipal,
+                    borderRadius: 6,
+                    maxBarThickness: 42
+                }]
+            },
+
+            options: {
+
+                indexAxis: horizontal ? "y" : "x",
+
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: context => {
+                                const valor = horizontal
+                                    ? context.parsed.x
+                                    : context.parsed.y;
+
+                                return moneda(valor);
+                            }
+                        }
+                    }
+                },
+
+                scales: {
+
+                    x: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: colorMuted
+                        },
+                        grid: {
+                            color: colorBorde
+                        }
+                    },
+
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: colorMuted
+                        },
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
     }
 
 });

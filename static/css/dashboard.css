@@ -1120,3 +1120,530 @@ html[data-theme="oscuro"] .sidebar > .sidebar-bottom {
         margin-top: 15px;
     }
 }
+/* ==========================================================
+   LICORERÍA HOMERO — DASHBOARD PREMIUM
+   Mejoras visuales y animaciones del panel principal
+========================================================== */
+
+:root {
+    --dashboard-wine: #651b2b;
+    --dashboard-wine-dark: #32101c;
+    --dashboard-burgundy: #873448;
+    --dashboard-gold: #d5b16d;
+    --dashboard-cream: #fbf8f5;
+}
+
+/* Aparición suave del contenido */
+.main-content > * {
+    animation: dashboardFadeUp .65s cubic-bezier(.2,.7,.2,1) both;
+}
+
+.main-content > *:nth-child(2) { animation-delay: .07s; }
+.main-content > *:nth-child(3) { animation-delay: .14s; }
+.main-content > *:nth-child(4) { animation-delay: .21s; }
+.main-content > *:nth-child(5) { animation-delay: .28s; }
+
+/* Cabecera */
+.topbar {
+    position: relative;
+}
+
+.topbar h1 {
+    transition: color .25s ease;
+}
+
+.user-chip {
+    box-shadow: 0 5px 18px rgb(49 16 28 / 4%);
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.user-chip:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 22px rgb(49 16 28 / 9%);
+}
+
+.avatar {
+    background: linear-gradient(145deg, #f7e9ed, #ead4db);
+}
+
+/* Menú lateral */
+.sidebar {
+    background: linear-gradient(180deg, #fff 0%, #fdfafb 100%);
+    box-shadow: 5px 0 24px rgb(49 16 28 / 3%);
+}
+
+.brand-mark {
+    box-shadow: 0 5px 14px rgb(101 27 43 / 17%);
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.brand:hover .brand-mark {
+    transform: rotate(-5deg) scale(1.06);
+    box-shadow: 0 8px 20px rgb(101 27 43 / 24%);
+}
+
+.nav-item {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid transparent;
+    transition:
+        background .25s ease,
+        color .25s ease,
+        transform .25s ease,
+        border-color .25s ease,
+        box-shadow .25s ease;
+}
+
+.nav-item::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 20%;
+    bottom: 20%;
+    width: 3px;
+    border-radius: 0 4px 4px 0;
+    background: var(--dashboard-gold);
+    transform: scaleY(0);
+    transition: transform .25s ease;
+}
+
+.nav-item:hover {
+    transform: translateX(3px);
+    border-color: #f0e2e7;
+    background: linear-gradient(90deg, #f8edf0, #fff9fa);
+}
+
+.nav-item.active {
+    background: linear-gradient(105deg, #f5e8ec, #fbf4f6);
+    border-color: #f0dfe5;
+    box-shadow: inset 3px 0 0 var(--dashboard-wine);
+}
+
+.nav-item.active::before {
+    transform: scaleY(1);
+}
+
+.nav-item > span {
+    transition: transform .25s ease, color .25s ease;
+}
+
+.nav-item:hover > span {
+    transform: scale(1.13);
+}
+
+/* Banner de bienvenida */
+.welcome-banner {
+    isolation: isolate;
+    min-height: 184px;
+    border: 1px solid rgb(255 255 255 / 9%);
+    background:
+        radial-gradient(
+            ellipse at 88% 15%,
+            rgb(224 174 132 / 22%),
+            transparent 34%
+        ),
+        radial-gradient(
+            ellipse at 10% 110%,
+            rgb(153 66 91 / 48%),
+            transparent 48%
+        ),
+        linear-gradient(
+            112deg,
+            #3a101e 0%,
+            #641c31 52%,
+            #873548 100%
+        );
+    background-size: 160% 160%;
+    animation: bannerColorFlow 14s ease-in-out infinite alternate;
+    box-shadow: 0 13px 30px rgb(74 18 36 / 13%);
+}
+
+.welcome-banner::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -45%;
+    pointer-events: none;
+    background: linear-gradient(
+        110deg,
+        transparent 38%,
+        rgb(255 255 255 / 7%) 49%,
+        transparent 60%
+    );
+    transform: translateX(-65%) rotate(-8deg);
+    animation: bannerShimmer 10s ease-in-out infinite;
+}
+
+.welcome-banner::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 240px;
+    height: 240px;
+    right: 3%;
+    top: -105px;
+    border: 1px solid rgb(220 184 117 / 17%);
+    border-radius: 50%;
+    box-shadow:
+        0 0 0 20px rgb(255 255 255 / 3%),
+        0 0 0 42px rgb(255 255 255 / 2%);
+    animation: bannerOrbit 28s linear infinite;
+}
+
+.welcome-banner > div:first-child {
+    position: relative;
+    z-index: 2;
+}
+
+.banner-label {
+    color: #e1bd7c;
+}
+
+.welcome-banner h2 {
+    text-shadow: 0 3px 16px rgb(0 0 0 / 12%);
+}
+
+.banner-decoration {
+    position: relative;
+    z-index: 1;
+    width: 116px;
+    height: 116px;
+    border-color: rgb(226 190 125 / 65%);
+    color: #e5c786;
+    background: rgb(255 255 255 / 3%);
+    text-shadow: 0 0 22px rgb(225 190 125 / 25%);
+    animation: dashboardLogoFloat 5s ease-in-out infinite;
+}
+
+/* Títulos de sección */
+.section-heading {
+    margin-top: 33px;
+}
+
+.section-heading h2,
+.card-heading h2 {
+    letter-spacing: -.35px;
+}
+
+.period-label {
+    background: #fff;
+    box-shadow: 0 3px 10px rgb(40 20 35 / 3%);
+}
+
+/* Tarjetas estadísticas */
+.stats-grid {
+    gap: 17px;
+}
+
+.stat-card {
+    position: relative;
+    overflow: hidden;
+    border-color: #eee7eb;
+    box-shadow: 0 5px 17px rgb(40 20 35 / 3%);
+    transition:
+        transform .28s ease,
+        box-shadow .28s ease,
+        border-color .28s ease;
+    animation: statCardEnter .7s cubic-bezier(.2,.7,.2,1) both;
+}
+
+.stat-card:nth-child(1) { animation-delay: .08s; }
+.stat-card:nth-child(2) { animation-delay: .16s; }
+.stat-card:nth-child(3) { animation-delay: .24s; }
+.stat-card:nth-child(4) { animation-delay: .32s; }
+
+.stat-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(
+        90deg,
+        var(--dashboard-wine),
+        #c78b9b
+    );
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .35s ease;
+}
+
+.stat-card:nth-child(2)::before {
+    background: linear-gradient(90deg, #b18a43, #e7d09d);
+}
+
+.stat-card:nth-child(3)::before {
+    background: linear-gradient(90deg, #367f5a, #9ac9ac);
+}
+
+.stat-card:nth-child(4)::before {
+    background: linear-gradient(90deg, #b26a25, #efbd85);
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    border-color: #e3cbd3;
+    box-shadow: 0 14px 28px rgb(67 24 40 / 9%);
+}
+
+.stat-card:hover::before {
+    transform: scaleX(1);
+}
+
+.stat-icon {
+    transition: transform .3s ease;
+}
+
+.stat-card:hover .stat-icon {
+    transform: rotate(-7deg) scale(1.09);
+}
+
+.stat-value {
+    color: #211b22;
+}
+
+/* Tabla de últimas ventas */
+.content-card {
+    box-shadow: 0 5px 18px rgb(40 20 35 / 3%);
+    transition: box-shadow .25s ease, transform .25s ease;
+}
+
+.content-card:hover {
+    box-shadow: 0 9px 25px rgb(40 20 35 / 6%);
+}
+
+.card-heading {
+    background: linear-gradient(100deg, #fff, #fdfafb);
+}
+
+.coming-soon {
+    border: 1px solid #eee2ca;
+    transition: transform .2s ease, background .2s ease;
+}
+
+.coming-soon:hover {
+    transform: translateY(-2px);
+    background: #f2e7d2;
+}
+
+tbody tr {
+    transition: background .2s ease;
+}
+
+tbody tr:hover {
+    background: #fcf7f8;
+}
+
+td:first-child {
+    color: var(--dashboard-wine);
+    font-weight: 600;
+}
+
+.status-badge {
+    font-weight: 600;
+}
+
+/* Aviso inferior */
+.module-notice {
+    background: linear-gradient(105deg, #fffdf8, #fffaf0);
+    box-shadow: 0 4px 14px rgb(130 97 39 / 4%);
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.module-notice:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgb(130 97 39 / 8%);
+}
+
+/* Animaciones */
+@keyframes dashboardFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(13px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes bannerColorFlow {
+    0% {
+        background-position: 0% 45%;
+        filter: saturate(1);
+    }
+
+    50% {
+        background-position: 75% 55%;
+        filter: saturate(1.12);
+    }
+
+    100% {
+        background-position: 100% 40%;
+        filter: saturate(1.04);
+    }
+}
+
+@keyframes bannerShimmer {
+    0%, 60% {
+        transform: translateX(-65%) rotate(-8deg);
+    }
+
+    100% {
+        transform: translateX(65%) rotate(-8deg);
+    }
+}
+
+@keyframes bannerOrbit {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes dashboardLogoFloat {
+    0%, 100% {
+        transform: translateY(0);
+        box-shadow:
+            0 0 0 13px rgb(255 255 255 / 4%),
+            0 0 0 27px rgb(255 255 255 / 3%);
+    }
+
+    50% {
+        transform: translateY(-7px);
+        box-shadow:
+            0 0 0 17px rgb(255 255 255 / 5%),
+            0 0 0 34px rgb(255 255 255 / 3%);
+    }
+}
+
+@keyframes statCardEnter {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Pantallas medianas */
+@media (max-width: 1150px) {
+    .welcome-banner {
+        min-height: 165px;
+    }
+
+    .welcome-banner::after {
+        right: -3%;
+    }
+}
+
+/* Móviles */
+@media (max-width: 760px) {
+    .welcome-banner {
+        animation-duration: 18s;
+    }
+
+    .welcome-banner::after {
+        width: 150px;
+        height: 150px;
+        right: -55px;
+        top: -55px;
+    }
+
+    .banner-decoration {
+        width: 54px;
+        height: 54px;
+    }
+
+    .stat-card:hover {
+        transform: none;
+    }
+}
+
+/* Accesibilidad: respetar movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+    .main-content > *,
+    .welcome-banner,
+    .welcome-banner::before,
+    .welcome-banner::after,
+    .banner-decoration,
+    .stat-card,
+    .background-circle,
+    .brand-mark {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+/* ==========================================
+   FONDO GENERAL — LICORERÍA HOMERO
+========================================== */
+
+:root {
+    --color-superficie: #FFFFFF;
+    --color-fondo-elegante: #F4EFF1;
+    --color-borde-elegante: #EAE0E4;
+    --color-vino: #651B2B;
+    --color-dorado: #D5B16D;
+}
+
+html,
+body {
+    min-height: 100%;
+}
+
+body {
+    background-color: var(--color-fondo-elegante);
+}
+
+.app-layout {
+    background: var(--color-fondo-elegante);
+}
+
+.main-content {
+    background: var(--color-fondo-elegante) !important;
+}
+
+/* Separación visual de las tarjetas */
+.stat-card,
+.content-card,
+.module-notice {
+    background-color: var(--color-superficie);
+    border: 1px solid var(--color-borde-elegante);
+    border-radius: 15px;
+}
+
+/* Menú lateral */
+.sidebar {
+    background: #FFFFFF;
+    border-right: 1px solid var(--color-borde-elegante);
+}
+
+/* Cabecera */
+.topbar {
+    background: transparent;
+}
+
+/* Encabezados */
+.section-heading h2,
+.card-heading h2 {
+    color: #30232A;
+}
+
+/* Tabla */
+.content-card table thead {
+    background: #FBF7F8;
+}
+
+.content-card table tbody tr:hover {
+    background: #F9F1F4;
+}
+
+/* Pie de página */
+.page-footer {
+    color: #827780;
+    border-top: 1px solid var(--color-borde-elegante);
+}

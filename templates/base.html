@@ -1,4 +1,3 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="es"
@@ -20,23 +19,104 @@
     <link rel="stylesheet" href="{% static 'css/tema.css' %}">
 
     <style>
+        /* =================================================
+           1. VARIABLES DE PERSONALIZACIÓN
+        ================================================= */
+
         :root {
             --color-principal: {{ configuracion_sistema.color_principal|default:"#701E32" }};
             --color-secundario: {{ configuracion_sistema.color_secundario|default:"#D4AF37" }};
-            --color-fondo-personalizado: {{ configuracion_sistema.color_fondo|default:"#F5F5F5" }};
+            --color-fondo-personalizado: {{ configuracion_sistema.color_fondo|default:"#F4EFF1" }};
+            --color-tarjeta-personalizado: {{ configuracion_sistema.color_tarjeta|default:"#FFFFFF" }};
             --color-texto-personalizado: {{ configuracion_sistema.color_texto|default:"#333333" }};
+            --color-tarjeta-personalizado: {{ configuracion_sistema.color_tarjeta|default:"#FFFFFF" }};
             --tipografia-personalizada: "{{ configuracion_sistema.tipografia|default:'Inter' }}", Arial, sans-serif;
+
+            --vino-oscuro: #260713;
+            --vino-medio: #4B0B25;
+            --vino-principal: #701E32;
+
+            --dorado: #D5B16D;
+            --dorado-claro: #F2D995;
+
+            --superficie: #FFFFFF;
+            --borde-suave: #EAE0E4;
+            --texto-secundario: #827780;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            min-height: 100%;
+        }
+
+        /* =================================================
+           2. FONDO DINÁMICO DESDE PERSONALIZACIÓN
+        ================================================= */
+
+        html,
+        body {
+            min-height: 100%;
         }
 
         body {
+            margin: 0;
             font-family: var(--tipografia-personalizada);
             color: var(--color-texto-personalizado);
+
+            background-color: var(--color-fondo-personalizado) !important;
+            background-image: none !important;
         }
+
+        .app-layout {
+            min-height: 100vh;
+
+            background-color: var(--color-fondo-personalizado) !important;
+            background-image: none !important;
+        }
+
+        .main-content {
+            min-height: 100vh;
+
+            background-color: var(--color-fondo-personalizado) !important;
+            background-image: none !important;
+
+            color: var(--color-texto-personalizado);
+
+            transition: background-color .4s ease;
+        }
+
+        /* Evita que la cabecera tape el color personalizado */
+        .topbar {
+            background: transparent !important;
+        }
+
+        /* =================================================
+           3. LOGOTIPO
+        ================================================= */
 
         .brand-mark {
             background: var(--color-principal) !important;
-            color: white;
+            color: #FFFFFF !important;
+
             overflow: hidden;
+
+            border: 2px solid var(--dorado);
+
+            box-shadow:
+                0 0 12px rgba(213, 177, 109, .35),
+                0 5px 14px rgba(50, 0, 20, .20);
+
+            transition: transform .3s ease, box-shadow .3s ease;
+        }
+
+        .brand:hover .brand-mark {
+            transform: translateY(-2px) scale(1.04);
+
+            box-shadow:
+                0 0 20px rgba(213, 177, 109, .55);
         }
 
         .brand-mark img {
@@ -46,43 +126,67 @@
             display: block;
         }
 
-        .brand strong,
-        .brand small {
-            color: var(--color-texto-personalizado);
-        }
-
-        .nav-item.active {
-            border-color: var(--color-principal);
-            color: var(--color-principal);
-        }
-
-        .nav-item.active span {
-            color: var(--color-principal);
-        }
-
-        .btn-guardar-personalizacion,
-        button[type="submit"]:not(.logout-button) {
-            background-color: var(--color-principal);
-        }
-
-        /* MENÚ LATERAL */
+        /* =================================================
+           4. MENÚ LATERAL VINO PREMIUM
+        ================================================= */
 
         .sidebar {
             position: fixed !important;
             top: 0 !important;
             left: 0 !important;
             bottom: 0 !important;
+
             width: 250px;
+
             height: 100vh !important;
             height: 100dvh !important;
+
             display: flex !important;
             flex-direction: column !important;
+
             overflow-x: hidden !important;
             overflow-y: auto !important;
+
             overscroll-behavior: contain;
             -webkit-overflow-scrolling: touch;
+
             scrollbar-width: thin;
-            scrollbar-color: #A59AA0 transparent;
+            scrollbar-color: #B99546 #350817;
+
+            background: linear-gradient(
+                145deg,
+                #260713,
+                #4B0B25,
+                #701E32,
+                #350817,
+                #260713
+            ) !important;
+
+            background-size: 300% 300% !important;
+
+            animation: sidebarBackground 16s ease infinite;
+
+            border-right: 2px solid var(--dorado) !important;
+
+            box-shadow:
+                5px 0 25px rgba(40, 5, 20, .22),
+                inset -1px 0 12px rgba(213, 177, 109, .08);
+
+            color: #FFFFFF !important;
+        }
+
+        @keyframes sidebarBackground {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
         }
 
         .sidebar > .brand,
@@ -100,6 +204,8 @@
         .sidebar > .sidebar-bottom {
             margin-top: 15px !important;
             padding-bottom: 20px !important;
+
+            border-top: 1px solid rgba(213, 177, 109, .35);
         }
 
         .sidebar > .sidebar-bottom form {
@@ -114,21 +220,323 @@
             width: 100%;
         }
 
+        /* Nombre comercial */
+
+        .sidebar .brand {
+            color: #FFFFFF !important;
+            text-decoration: none;
+        }
+
+        .sidebar .brand strong,
+        .sidebar .brand small {
+            color: #FFFFFF !important;
+            letter-spacing: .5px;
+        }
+
+        /* Título del menú */
+
+        .sidebar .menu-label {
+            color: #E8C878 !important;
+            font-weight: 800 !important;
+            letter-spacing: 2px;
+        }
+
+        /* Enlaces */
+
+        .sidebar .nav-item {
+            position: relative;
+            overflow: hidden;
+
+            color: #FFFFFF !important;
+            background: transparent !important;
+
+            border: 1px solid transparent !important;
+            border-radius: 11px;
+
+            font-weight: 500 !important;
+            opacity: 1 !important;
+
+            transition:
+                background .3s ease,
+                color .3s ease,
+                transform .3s ease,
+                border-color .3s ease,
+                box-shadow .3s ease !important;
+        }
+
+        .sidebar .nav-item span {
+            color: #E6C477 !important;
+            opacity: 1 !important;
+
+            transition: transform .3s ease;
+        }
+
+        .sidebar .nav-item:hover {
+            color: #FFFFFF !important;
+
+            background: linear-gradient(
+                100deg,
+                rgba(212, 175, 55, .22),
+                rgba(255, 255, 255, .08)
+            ) !important;
+
+            border-color: rgba(228, 196, 119, .65) !important;
+
+            transform: translateX(4px);
+
+            box-shadow: 0 0 12px rgba(213, 177, 109, .17);
+        }
+
+        .sidebar .nav-item:hover span {
+            color: #FFE3A0 !important;
+            transform: scale(1.15);
+        }
+
+        /* Brillo en los enlaces */
+
+        .sidebar .nav-item::before {
+            content: "";
+            position: absolute;
+
+            top: 0;
+            left: -120%;
+
+            width: 70%;
+            height: 100%;
+
+            background: linear-gradient(
+                110deg,
+                transparent,
+                rgba(255, 255, 255, .16),
+                transparent
+            );
+
+            transition: left .6s ease;
+            pointer-events: none;
+        }
+
+        .sidebar .nav-item:hover::before {
+            left: 140%;
+        }
+
+        /* Enlace seleccionado */
+
+        .sidebar .nav-item.active {
+            color: #FFFFFF !important;
+
+            background: linear-gradient(
+                105deg,
+                #8B1237,
+                #641027
+            ) !important;
+
+            border: 1px solid #E4C477 !important;
+
+            font-weight: 700 !important;
+
+            box-shadow:
+                0 0 12px rgba(213, 177, 109, .25),
+                inset 0 0 12px rgba(255, 255, 255, .06);
+        }
+
+        .sidebar .nav-item.active span {
+            color: #F5D98E !important;
+        }
+
+        /* Cerrar sesión */
+
+        .sidebar .logout-button {
+            color: #FFFFFF !important;
+
+            background: rgba(255, 255, 255, .08) !important;
+
+            border: 1px solid rgba(213, 177, 109, .45) !important;
+            border-radius: 10px;
+
+            transition: all .3s ease;
+        }
+
+        .sidebar .logout-button span {
+            color: #F5D98E !important;
+        }
+
+        .sidebar .logout-button:hover {
+            color: #FFFFFF !important;
+            background: #8B1237 !important;
+            border-color: #E4C477 !important;
+
+            box-shadow: 0 0 14px rgba(213, 177, 109, .25);
+        }
+
+        /* =================================================
+           5. CABECERA Y USUARIO
+        ================================================= */
+
+        .user-chip {
+            background: var(--color-tarjeta-personalizado) !important;
+            border: 1px solid var(--borde-suave);
+
+            box-shadow: 0 5px 18px rgba(49, 16, 28, .04);
+
+            transition:
+                transform .25s ease,
+                box-shadow .25s ease;
+        }
+
+        .user-chip:hover {
+            transform: translateY(-2px);
+
+            box-shadow: 0 9px 22px rgba(49, 16, 28, .09);
+        }
+
+        .avatar {
+            background: #F3E5E9;
+            color: var(--color-principal);
+        }
+
+        /* =================================================
+           6. TARJETAS Y CUADROS
+        ================================================= */
+
+        .stat-card,
+        .content-card,
+        .module-notice {
+            background: var(--color-tarjeta-personalizado) !important;
+
+            border: 1px solid rgba(213, 177, 109, .75) !important;
+            border-radius: 15px !important;
+
+            box-shadow:
+                0 5px 18px rgba(49, 16, 28, .045),
+                0 0 8px rgba(213, 177, 109, .07);
+
+            transition:
+                transform .3s ease,
+                box-shadow .3s ease,
+                border-color .3s ease;
+        }
+
+        .stat-card:hover,
+        .content-card:hover,
+        .module-notice:hover {
+            transform: translateY(-4px);
+
+            border-color: #C69B45 !important;
+
+            box-shadow:
+                0 12px 25px rgba(49, 16, 28, .09),
+                0 0 16px rgba(213, 177, 109, .24);
+        }
+
+        .section-heading h2,
+        .card-heading h2 {
+            color: #30232A;
+        }
+
+        .section-heading p,
+        .card-heading p {
+            color: #827780;
+        }
+
+        /* =================================================
+           7. TABLAS
+        ================================================= */
+
+        .content-card table thead {
+            background: #FAF5F0 !important;
+        }
+
+        .content-card table tbody tr {
+            transition: background .2s ease;
+        }
+
+        .content-card table tbody tr:hover {
+            background: #FFF9EF !important;
+        }
+
+        /* =================================================
+           8. BOTONES
+        ================================================= */
+
+        .btn-guardar-personalizacion,
+        button[type="submit"]:not(.logout-button) {
+            background-color: var(--color-principal);
+        }
+
+        /* =================================================
+           9. MENSAJES
+        ================================================= */
+
+        .messages-container {
+            animation: aparecerMensaje .4s ease both;
+        }
+
+        @keyframes aparecerMensaje {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* =================================================
+           10. PIE DE PÁGINA
+        ================================================= */
+
+        .page-footer {
+            color: var(--texto-secundario);
+            border-top: 1px solid var(--borde-suave);
+        }
+
+        /* =================================================
+           11. RESPONSIVE
+        ================================================= */
+
         @media (max-width: 760px) {
             .sidebar {
                 position: relative !important;
                 top: auto !important;
                 left: auto !important;
                 bottom: auto !important;
+
                 width: 100% !important;
                 height: auto !important;
                 max-height: none !important;
+
                 overflow: visible !important;
                 padding: 16px !important;
             }
 
             .sidebar > .navigation {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .main-content {
+                width: 100%;
+                min-width: 0;
+            }
+        }
+
+        /* =================================================
+           12. ACCESIBILIDAD
+        ================================================= */
+
+        @media (prefers-reduced-motion: reduce) {
+            .sidebar,
+            .messages-container {
+                animation: none !important;
+            }
+
+            .sidebar *,
+            .sidebar *::before,
+            .stat-card,
+            .content-card,
+            .module-notice {
+                transition: none !important;
             }
         }
     </style>
@@ -215,6 +623,12 @@
                 <span>↗</span>
                 Ventas
             </a>
+            <!-- CLIENTES -->
+<a class="nav-item {% if request.resolver_match.app_name == 'clientes' %}active{% endif %}"
+   href="{% url 'clientes:lista' %}">
+    <span>♙</span>
+    Clientes
+</a>
 
             <!-- PEDIDOS RECIBIDOS -->
             {% if request.user.is_superuser or request.user.perfil.cargo == 'ADMINISTRADOR' or request.user.perfil.cargo == 'ENCARGADO' or request.user.perfil.cargo == 'VENDEDOR' %}
