@@ -1,7 +1,7 @@
 
 import os
 from pathlib import Path
-from urllib.parse import urlparse, unquote, parse_qs
+from urllib.parse import urlparse, parse_qs, unquote
 
 from dotenv import load_dotenv
 
@@ -110,26 +110,26 @@ ASGI_APPLICATION = "config.asgi.application"
 
 
 # ==========================================================
-# CONEXIÓN A POSTGRESQL
+# BASE DE DATOS: RENDER O LOCAL
 # ==========================================================
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
 if DATABASE_URL:
-    db_url = urlparse(DATABASE_URL)
-    db_options = parse_qs(db_url.query)
+    parsed = urlparse(DATABASE_URL)
+    query_options = parse_qs(parsed.query)
 
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
-            "NAME": unquote(db_url.path.lstrip("/")),
-            "USER": unquote(db_url.username or ""),
-            "PASSWORD": unquote(db_url.password or ""),
-            "HOST": db_url.hostname,
-            "PORT": db_url.port or 5432,
+            "NAME": unquote(parsed.path.lstrip("/")),
+            "USER": unquote(parsed.username or ""),
+            "PASSWORD": unquote(parsed.password or ""),
+            "HOST": parsed.hostname,
+            "PORT": parsed.port or "5432",
             "CONN_MAX_AGE": 60,
             "OPTIONS": {
-                "sslmode": db_options.get("sslmode", ["require"])[0],
+                "sslmode": query_options.get("sslmode", ["prefer"])[0],
             },
         }
     }
@@ -209,10 +209,7 @@ STORAGES = {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
     "staticfiles": {
-        "BACKEND": (
-            "whitenoise.storage."
-            "CompressedManifestStaticFilesStorage"
-        ),
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
 
@@ -226,7 +223,7 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 
 # ==========================================================
-# CLAVE PRIMARIA PREDETERMINADA
+# CLAVE PRIMARIA
 # ==========================================================
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
@@ -252,15 +249,11 @@ X_FRAME_OPTIONS = "DENY"
 
 
 # ==========================================================
-# SEGURIDAD ADICIONAL PARA PRODUCCIÓN
+# SEGURIDAD EN PRODUCCIÓN
 # ==========================================================
 
 if not DEBUG:
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-
-    SECURE_PROXY_SSL_HEADER = (
-        "HTTP_X_FORWARDED_PROTO",
-        "https",
-    )
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
