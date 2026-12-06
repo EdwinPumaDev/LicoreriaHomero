@@ -1,5 +1,7 @@
+
 import os
 from pathlib import Path
+from urllib.parse import urlparse, unquote, parse_qs
 
 from dotenv import load_dotenv
 
@@ -31,22 +33,26 @@ ALLOWED_HOSTS = [
 if DEBUG and "testserver" not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append("testserver")
 
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
 
 # ==========================================================
 # APLICACIONES INSTALADAS
 # ==========================================================
 
 INSTALLED_APPS = [
-    # Aplicaciones internas de Django
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "apps.clientes.apps.ClientesConfig",
 
-    # Aplicaciones de Licorería Homero
+    "apps.clientes.apps.ClientesConfig",
     "apps.usuarios.apps.UsuariosConfig",
     "apps.productos.apps.ProductosConfig",
     "apps.inventario.apps.InventarioConfig",
@@ -57,8 +63,6 @@ INSTALLED_APPS = [
     "apps.reportes.apps.ReportesConfig",
     "apps.auditoria.apps.AuditoriaConfig",
     "apps.configuracion.apps.ConfiguracionConfig",
-
-    # Página pública
     "apps.publico.apps.PublicoConfig",
 ]
 
@@ -69,6 +73,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -79,7 +84,7 @@ MIDDLEWARE = [
 
 
 # ==========================================================
-# CONFIGURACIÓN DE RUTAS Y PLANTILLAS
+# RUTAS Y PLANTILLAS
 # ==========================================================
 
 ROOT_URLCONF = "config.urls"
@@ -108,18 +113,39 @@ ASGI_APPLICATION = "config.asgi.application"
 # CONEXIÓN A POSTGRESQL
 # ==========================================================
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.getenv("DB_NAME", "licoreria_homero"),
-        "USER": os.getenv("DB_USER", "postgres"),
-        "PASSWORD": os.getenv("DB_PASSWORD", ""),
-        "HOST": os.getenv("DB_HOST", "localhost"),
-        "PORT": os.getenv("DB_PORT", "5432"),
-        "CONN_MAX_AGE": 60,
+DATABASE_URL = os.getenv("DATABASE_URL")
 
+if DATABASE_URL:
+    db_url = urlparse(DATABASE_URL)
+    db_options = parse_qs(db_url.query)
+
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": unquote(db_url.path.lstrip("/")),
+            "USER": unquote(db_url.username or ""),
+            "PASSWORD": unquote(db_url.password or ""),
+            "HOST": db_url.hostname,
+            "PORT": db_url.port or 5432,
+            "CONN_MAX_AGE": 60,
+            "OPTIONS": {
+                "sslmode": db_options.get("sslmode", ["require"])[0],
+            },
+        }
     }
-}
+
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.getenv("DB_NAME", "licoreria_homero"),
+            "USER": os.getenv("DB_USER", "postgres"),
+            "PASSWORD": os.getenv("DB_PASSWORD", ""),
+            "HOST": os.getenv("DB_HOST", "localhost"),
+            "PORT": os.getenv("DB_PORT", "5432"),
+            "CONN_MAX_AGE": 60,
+        }
+    }
 
 
 # ==========================================================
@@ -160,11 +186,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # ==========================================================
 
 LANGUAGE_CODE = "es"
-
 TIME_ZONE = "America/La_Paz"
 
 USE_I18N = True
-
 USE_TZ = True
 
 
@@ -180,13 +204,24 @@ STATICFILES_DIRS = [
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": (
+            "whitenoise.storage."
+            "CompressedManifestStaticFilesStorage"
+        ),
+    },
+}
+
 
 # ==========================================================
 # ARCHIVOS MULTIMEDIA
 # ==========================================================
 
 MEDIA_URL = "media/"
-
 MEDIA_ROOT = BASE_DIR / "media"
 
 
@@ -202,9 +237,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # ==========================================================
 
 LOGIN_URL = "login"
-
 LOGIN_REDIRECT_URL = "dashboard"
-
 LOGOUT_REDIRECT_URL = "login"
 
 
@@ -213,7 +246,6 @@ LOGOUT_REDIRECT_URL = "login"
 # ==========================================================
 
 SESSION_COOKIE_HTTPONLY = True
-
 CSRF_COOKIE_HTTPONLY = True
 
 X_FRAME_OPTIONS = "DENY"
@@ -227,3 +259,8 @@ if not DEBUG:
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+
+    SECURE_PROXY_SSL_HEADER = (
+        "HTTP_X_FORWARDED_PROTO",
+        "https",
+    )
