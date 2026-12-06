@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q, Sum
@@ -15,6 +16,11 @@ from apps.compras.services import anular_compra, confirmar_compra
 from apps.productos.models import Producto
 from apps.proveedores.models import Proveedor
 from apps.usuarios.permisos import administrador_o_encargado
+
+
+def obtener_mensaje_error(error):
+    """Convierte los errores de validación en mensajes legibles."""
+    return "; ".join(error.messages)
 
 
 @login_required
@@ -41,7 +47,6 @@ def lista_compras(request):
 
     compras = compras.order_by("-fecha")
 
-    # KPIs
     compras_confirmadas = Compra.objects.filter(
         estado=Compra.Estado.CONFIRMADA
     )
@@ -58,8 +63,7 @@ def lista_compras(request):
     ).count()
 
     paginator = Paginator(compras, 15)
-    page_number = request.GET.get("page")
-    page_obj = paginator.get_page(page_number)
+    page_obj = paginator.get_page(request.GET.get("page"))
 
     proveedores = Proveedor.objects.filter(
         activo=True
@@ -102,7 +106,6 @@ def crear_compra(request):
         accion = request.POST.get("accion", "borrador")
 
         if form.is_valid():
-            # Validar que haya al menos una línea con datos válidos
             lineas_validas = []
             total_calculado = Decimal("0.00")
 
@@ -116,7 +119,7 @@ def crear_compra(request):
                     cant = int(cant_str)
                     costo = Decimal(costo_str)
 
-                    if cant > 0 and costo >= 0:
+                    if cant > 0 and costo.is_finite() and costo >= 0:
                         subtotal = cant * costo
                         total_calculado += subtotal
 
@@ -139,41 +142,63 @@ def crear_compra(request):
                     "mayor a 0 para registrar la compra.",
                 )
             else:
-                with transaction.atomic():
-                    compra = form.save(commit=False)
-                    compra.usuario = request.user
-                    compra.total = total_calculado
-                    compra.estado = Compra.Estado.BORRADOR
-                    compra.save()
+                try:
+                    with transaction.atomic():
+                        compra = form.save(commit=False)
+                        compra.usuario = request.user
+                        compra.total = total_calculado
+                        compra.estado = Compra.Estado.BORRADOR
+                        compra.save()
 
-                    # Guardar detalles
-                    for linea in lineas_validas:
-                        DetalleCompra.objects.create(
-                            compra=compra,
-                            producto_id=linea["producto_id"],
-                            cantidad=linea["cantidad"],
-                            costo_unitario=linea["costo_unitario"],
-                            subtotal=linea["subtotal"],
-                        )
+                        for linea in lineas_validas:
+                            DetalleCompra.objects.create(
+                                compra=compra,
+                                producto_id=linea["producto_id"],
+                                cantidad=linea["cantidad"],
+                                costo_unitario=linea["costo_unitario"],
+                                subtotal=linea["subtotal"],
+                            )
 
-                # Si el usuario solicitó confirmar inmediatamente
-                if accion == "confirmar":
-                    ok, msg = confirmar_compra(compra, request.user)
+                    if accion == "confirmar":
+                        try:
+                            ok, msg = confirmar_compra(
+                                compra,
+                                request.user,
+                            )
 
-                    if ok:
-                        messages.success(request, msg)
+                            if ok:
+                                messages.success(request, msg)
+                            else:
+                                messages.warning(
+                                    request,
+                                    f"Compra guardada como borrador: {msg}",
+                                )
+
+                        except ValidationError as error:
+                            messages.error(
+                                request,
+                                "La compra se guardó como borrador, "
+                                "pero no pudo confirmarse: "
+                                f"{obtener_mensaje_error(error)}",
+                            )
                     else:
-                        messages.warning(
+                        messages.success(
                             request,
-                            f"Compra guardada como borrador: {msg}",
+                            f"Compra #{compra.id} guardada como borrador con éxito.",
                         )
-                else:
-                    messages.success(
-                        request,
-                        f"Compra #{compra.id} guardada como borrador con éxito.",
-                    )
 
-                return redirect("compras:detalle", pk=compra.pk)
+                    return redirect("compras:detalle", pk=compra.pk)
+
+                except (ValidationError, ValueError) as error:
+                    mensaje = (
+                        obtener_mensaje_error(error)
+                        if isinstance(error, ValidationError)
+                        else str(error)
+                    )
+                    messages.error(
+                        request,
+                        f"No se pudo registrar la compra: {mensaje}",
+                    )
 
     else:
         form = CompraForm()
@@ -215,12 +240,19 @@ def detalle_compra(request, pk):
 def confirmar_compra_view(request, pk):
     compra = get_object_or_404(Compra, pk=pk)
 
-    ok, msg = confirmar_compra(compra, request.user)
+    try:
+        ok, msg = confirmar_compra(compra, request.user)
 
-    if ok:
-        messages.success(request, msg)
-    else:
-        messages.error(request, msg)
+        if ok:
+            messages.success(request, msg)
+        else:
+            messages.error(request, msg)
+
+    except ValidationError as error:
+        messages.error(
+            request,
+            f"No se pudo confirmar la compra: {obtener_mensaje_error(error)}",
+        )
 
     return redirect("compras:detalle", pk=pk)
 
@@ -232,11 +264,22 @@ def anular_compra_view(request, pk):
     compra = get_object_or_404(Compra, pk=pk)
     motivo = request.POST.get("motivo", "").strip()
 
-    ok, msg = anular_compra(compra, request.user, motivo)
+    try:
+        ok, msg = anular_compra(
+            compra,
+            request.user,
+            motivo,
+        )
 
-    if ok:
-        messages.warning(request, msg)
-    else:
-        messages.error(request, msg)
+        if ok:
+            messages.warning(request, msg)
+        else:
+            messages.error(request, msg)
+
+    except ValidationError as error:
+        messages.error(
+            request,
+            f"No se pudo anular la compra: {obtener_mensaje_error(error)}",
+        )
 
     return redirect("compras:detalle", pk=pk)

@@ -1,4 +1,6 @@
+
 from django import forms
+
 from apps.productos.models import Producto, Categoria, Marca
 
 
@@ -15,11 +17,11 @@ class ProductoForm(forms.ModelForm):
             "unidad_medida",
             "costo",
             "precio_venta",
-            "stock",
             "stock_minimo",
             "imagen",
             "activo",
         ]
+
         widgets = {
             "codigo": forms.TextInput(
                 attrs={
@@ -48,8 +50,12 @@ class ProductoForm(forms.ModelForm):
                     "placeholder": "Notas sobre volumen, añejamiento, presentación, etc.",
                 }
             ),
-            "categoria": forms.Select(attrs={"class": "form-select", "required": True}),
-            "marca": forms.Select(attrs={"class": "form-select"}),
+            "categoria": forms.Select(
+                attrs={"class": "form-select", "required": True}
+            ),
+            "marca": forms.Select(
+                attrs={"class": "form-select"}
+            ),
             "unidad_medida": forms.Select(
                 attrs={"class": "form-select", "required": True}
             ),
@@ -70,14 +76,19 @@ class ProductoForm(forms.ModelForm):
                     "required": True,
                 }
             ),
-            "stock": forms.NumberInput(
-                attrs={"class": "form-control", "min": "0", "placeholder": "0"}
-            ),
             "stock_minimo": forms.NumberInput(
-                attrs={"class": "form-control", "min": "0", "placeholder": "5"}
+                attrs={
+                    "class": "form-control",
+                    "min": "0",
+                    "placeholder": "5",
+                }
             ),
-            "imagen": forms.FileInput(attrs={"class": "form-control"}),
-            "activo": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            "imagen": forms.FileInput(
+                attrs={"class": "form-control"}
+            ),
+            "activo": forms.CheckboxInput(
+                attrs={"class": "form-check-input"}
+            ),
         }
 
 
@@ -85,6 +96,7 @@ class CategoriaForm(forms.ModelForm):
     class Meta:
         model = Categoria
         fields = ["nombre", "descripcion", "activo"]
+
         widgets = {
             "nombre": forms.TextInput(
                 attrs={
@@ -100,7 +112,9 @@ class CategoriaForm(forms.ModelForm):
                     "placeholder": "Breve descripción",
                 }
             ),
-            "activo": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            "activo": forms.CheckboxInput(
+                attrs={"class": "form-check-input"}
+            ),
         }
 
 
@@ -108,6 +122,7 @@ class MarcaForm(forms.ModelForm):
     class Meta:
         model = Marca
         fields = ["nombre", "descripcion", "activo"]
+
         widgets = {
             "nombre": forms.TextInput(
                 attrs={
@@ -123,5 +138,7 @@ class MarcaForm(forms.ModelForm):
                     "placeholder": "Breve descripción",
                 }
             ),
-            "activo": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            "activo": forms.CheckboxInput(
+                attrs={"class": "form-check-input"}
+            ),
         }
