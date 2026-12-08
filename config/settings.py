@@ -52,10 +52,6 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
 
-    # Almacenamiento de imágenes
-    "cloudinary_storage",
-    "cloudinary",
-
     # Aplicaciones del sistema
     "apps.clientes.apps.ClientesConfig",
     "apps.usuarios.apps.UsuariosConfig",
@@ -211,35 +207,20 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 
 # ==========================================================
-# CONFIGURACIÓN CLOUDINARY
-# ==========================================================
-
-CLOUDINARY_STORAGE = {
-    "CLOUD_NAME": os.getenv("CLOUDINARY_CLOUD_NAME"),
-    "API_KEY": os.getenv("CLOUDINARY_API_KEY"),
-    "API_SECRET": os.getenv("CLOUDINARY_API_SECRET"),
-    "SECURE": True,
-}
-
-
-# ==========================================================
-# ALMACENAMIENTO DE ARCHIVOS
+# ALMACENAMIENTO LOCAL DE ARCHIVOS E IMÁGENES
 # ==========================================================
 
 STORAGES = {
     "default": {
-        "BACKEND": (
-            "cloudinary_storage.storage.MediaCloudinaryStorage"
-        ),
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
     "staticfiles": {
-        "BACKEND": (
-            "whitenoise.storage.CompressedManifestStaticFilesStorage"
-        ),
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
 
 MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
 
 
 # ==========================================================
